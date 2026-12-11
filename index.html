@@ -374,7 +374,11 @@ const pad2 = n => String(n).padStart(2,'0');
 const dstr = d => d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const todayStr = () => dstr(new Date());
 const fmtNum = n => String(n);
-const fmtTime = d => fmtNum(pad2(d.getHours())) + ':' + fmtNum(pad2(d.getMinutes()));
+const fmtTime = d => {
+  const h = d.getHours(), m = d.getMinutes();
+  const h12 = (h % 12) || 12;
+  return fmtNum(h12) + ':' + fmtNum(pad2(m)) + ' ' + (h < 12 ? 'ص' : 'م');
+};
 
 /* ---------- android bridge ---------- */
 const bridge = (typeof AndroidBridge !== 'undefined') ? AndroidBridge : null;
