@@ -11,6 +11,8 @@
   --accent:#4a7f68; --accent-soft:#e6efe7; --gold:#a98545; --line:#e8e1cf;
   --done:#5f9c7d; --shadow:0 2px 12px rgba(70,60,40,.05);
 }
+html[data-scene="day"]{--scene:url('bg/day.jpg')}
+html[data-scene="night"]{--scene:url('bg/night.jpg')}
 html[data-theme="dark"]{
   --bg:#14161a; --surface:#1c1f24; --surface2:#23272d; --text:#e2e2da; --muted:#9aa09a;
   --accent:#79b79a; --accent-soft:#22322b; --gold:#c9ab74; --line:#2b3038;
@@ -34,7 +36,18 @@ header{
   position:sticky;top:0;z-index:20;background:var(--bg);
   border-bottom:1px solid var(--line);
   padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+  overflow:hidden;
 }
+header::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:var(--scene);background-size:cover;background-position:center 38%;
+  opacity:.14;
+  -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+  mask-image:linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+}
+html[data-theme="dark"] header::before{opacity:.24}
+header .hrow{position:relative;z-index:1}
+body.no-scene header::before{display:none}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:9px}
 .logo{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:700}
@@ -322,6 +335,10 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
         <select id="reciterSel"></select>
       </div>
       <div class="row">
+        <div><div class="lab">خلفية طبيعية</div><div class="hint">منظر خفيف فوق: نجوم بالليل وأشجار بالنهار</div></div>
+        <label class="switch"><input type="checkbox" id="sceneOn"><span class="slider"></span></label>
+      </div>
+      <div class="row">
         <div><div class="lab">الشكل</div><div class="hint">فاتح / داكن / حسب النظام</div></div>
         <select id="themeSel">
           <option value="auto">حسب النظام</option>
@@ -345,6 +362,8 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
         <a href="https://opendua.org/licence/audio" target="_blank">opendua.org/licence/audio</a>
       </p>
       <p class="small" style="margin-top:10px">
+        صور الخلفية: «Forest path surrounded by green trees» لـ Zed Can77 (CC0)، و«ALMA and a Starry Night»
+        لـ ESO/B. Tafreshi (twanight.org) برخصة CC BY 4.0 — commons.wikimedia.org.
         التطبيق شغال أوفلاين للنصوص والأذكار والصوت المحمّل معه؛ تلاوة القرآن بتتحمّل من الإنترنت وقت السماع.
         مفيش أي بيانات شخصية بتطلع من تليفونك.
       </p>
@@ -381,7 +400,7 @@ const defState = () => ({
   tasbih: {dhikr: 0, count: 0, target: 33, rounds: 0, total: 0},
   city: 'الفيوم', lat: 29.3074, lon: 30.84, gps: false,
   pray: {fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true},
-  qiyam: true, fast: true, fastTime: '21:00', reciter: 'alafasy',
+  qiyam: true, fast: true, fastTime: '21:00', reciter: 'alafasy', scene: true,
   rem: {m: {time:'05:30', on:true}, e: {time:'17:30', on:true}, s: {time:'22:00', on:true}, q: {time:'20:00', on:true}}
 });
 let S = load();
@@ -420,6 +439,20 @@ function applyTheme(){
   document.documentElement.setAttribute('data-theme', t);
   const m = document.querySelector('meta[name=theme-color]');
   if(m) m.setAttribute('content', t === 'dark' ? '#0c1411' : '#0f6b4f');
+}
+function isDayNow(){
+  try{
+    const now = new Date();
+    const t = timesFor(now);
+    return now.getTime() >= t.sunrise.getTime() && now.getTime() < t.maghrib.getTime();
+  }catch(e){
+    const h = new Date().getHours();
+    return h >= 6 && h < 18;
+  }
+}
+function applyScene(){
+  document.documentElement.setAttribute('data-scene', isDayNow() ? 'day' : 'night');
+  document.body.classList.toggle('no-scene', !S.scene);
 }
 document.getElementById('themeBtn').onclick = () => {
   S.theme = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
@@ -828,6 +861,9 @@ function renderSettings(){
     const c = CITIES.find(x => x[0] === cs.value);
     if(c){ S.city = c[0]; S.lat = c[1]; S.lon = c[2]; S.gps = false; save(); renderPrayers(); pushSchedule(); }
   };
+  const sc = document.getElementById('sceneOn');
+  sc.checked = !!S.scene;
+  sc.onchange = e => { S.scene = e.target.checked; save(); applyScene(); };
   document.getElementById('qiyamOn').checked = !!S.qiyam;
   document.getElementById('qiyamOn').onchange = e => { S.qiyam = e.target.checked; save(); pushSchedule(); };
   document.getElementById('fastOn').checked = !!S.fast;
@@ -888,7 +924,7 @@ function showIntro(){
 
 /* ================= BOOT ================= */
 function boot(){
-  applyTheme(); paintDate(); paintAzCards(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); pushSchedule();
+  applyTheme(); applyScene(); paintDate(); paintAzCards(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); pushSchedule();
 }
 window.openReminder = function(tab){
   if(tab === 'q'){ showTab('q'); return; }
@@ -898,7 +934,7 @@ window.openReminder = function(tab){
 };
 boot();
 showIntro();
-setInterval(() => { paintAzCards(); }, 60000);
+setInterval(() => { paintAzCards(); applyScene(); }, 60000);
 (function deepLink(){
   const h = (location.hash || '').replace('#','');
   if(h === 'list'){ showTab('az'); openSection('m'); }
