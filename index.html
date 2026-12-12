@@ -150,7 +150,7 @@ body:has(#v-q.on) main.wrap{padding-top:0 !important;margin-top:0 !important}
 
 body:has(#v-q.on) .credit{display:none}
 body:has(#v-q.on){overflow:hidden}
-#v-q .mushaf .mline{line-height:1.62}
+#v-q .mushaf .mline{line-height:var(--mlh,1.62)}
 .qzoom{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px}
 .qzoom button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;
   min-width:44px;height:38px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
@@ -1153,36 +1153,38 @@ function fitMushaf(){
   if(!page || !m) return;
   m.style.zoom = 1; m.style.transform = '';
   const cs = getComputedStyle(page);
-  const avail = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availW = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const availH = Math.max(160, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
   const lines = m.querySelectorAll('.mline .lt');
-  if(!lines.length || avail <= 40) return;
+  if(!lines.length || availW <= 40) return;
   m.style.wordSpacing = '0px';
   const widest = () => { let w = 0; for(const l of lines){ const x = l.scrollWidth; if(x > w) w = x; } return w; };
-  const fits = px => {
-    m.style.fontSize = px + 'px';
-    if(widest() > avail + 1) return false;
-    return m.getBoundingClientRect().height <= availH + 1;
-  };
-  let lo = 11, hi = 40;
-  if(!fits(lo)){ m.style.fontSize = lo + 'px'; return; }
-  for(let k = 0; k < 12; k++){
-    const mid = (lo + hi) / 2;
-    if(fits(mid)) lo = mid; else hi = mid;
+  const fitsW = px => { m.style.fontSize = px + 'px'; return widest() <= availW + 1; };
+  let lo = 11, hi = 44;
+  if(!fitsW(lo)){ m.style.fontSize = lo + 'px'; }
+  else {
+    for(let k = 0; k < 14; k++){ const mid = (lo + hi) / 2; if(fitsW(mid)) lo = mid; else hi = mid; }
+    m.style.fontSize = (Math.floor(lo * 100) / 100) + 'px';
   }
-  lo = Math.floor(lo * 100) / 100;
-  m.style.fontSize = lo + 'px';
-  // one uniform gap for every line: sized so the widest line reaches the margin, capped so it never looks stretched
   let best = null, bestW = -1;
   for(const l of lines){ const x = l.scrollWidth; if(x > bestW){ bestW = x; best = l; } }
   const nWords = best ? best.querySelectorAll('.w, .num').length : 0;
-  let ws = nWords > 1 ? (avail - bestW) / (nWords - 1) : 0;
-  const cap = lo * 0.16;
+  let ws = nWords > 1 ? (availW - bestW) / (nWords - 1) : 0;
+  const cap = parseFloat(m.style.fontSize) * 0.16;
   if(ws > cap) ws = cap;
   if(ws < 0) ws = 0;
   m.style.wordSpacing = ws + 'px';
   let guard = 0;
-  while(widest() > avail + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
+  while(widest() > availW + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
+  m.style.setProperty('--mlh', '1.6');
+  for(let k = 0; k < 6; k++){
+    const h = m.getBoundingClientRect().height;
+    if(!h) break;
+    const cur = parseFloat(getComputedStyle(m).lineHeight) || h / lines.length;
+    const next = cur * (availH / h);
+    m.style.setProperty('--mlh', next + 'px');
+    if(Math.abs(availH - m.getBoundingClientRect().height) < 1.5) break;
+  }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ fitMushaf(); }catch(e){} });
