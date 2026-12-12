@@ -1571,7 +1571,7 @@ async function tfLoad(surah, ayah){
     const arr = tfCache[key] || [];
     const hit = arr.filter(x => String(x.ayah) === String(ayah))[0] || arr[0];
     const txt = hit ? String(hit.text || '') : '';
-    const paras = txt.split(/\n{2,}/).map(t => t.trim()).filter(Boolean);
+    const paras = txt.split(/\n{2,}/).map(t => t.trim()).filter(t => t && !/^[*\s]+$/.test(t));
     body.innerHTML =
       '<div class="tfchips">' + Object.keys(TAFSIRS).map(k =>
         '<button data-tf="' + k + '" class="' + ((S.tafsir || 'kathir') === k ? 'on' : '') + '">' + TAFSIRS[k].n + '</button>').join('') + '</div>' +
