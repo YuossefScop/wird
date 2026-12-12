@@ -323,6 +323,35 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
   border-radius:12px;padding:10px 12px;font-family:inherit;font-size:13.5px;margin-bottom:10px}
 .sres{padding:9px 4px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.6;cursor:pointer}
 .sres b{color:var(--accent)}
+
+/* ===== mushaf menu ===== */
+.qmenu-btn{position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:34;width:46px;height:46px;
+  border-radius:16px;border:1px solid #c8a656;background:#fdf6e2;color:#7a5a1e;font-size:20px;cursor:pointer;
+  display:none;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+body:has(#v-q.on) .qmenu-btn{display:grid}
+.sheetwrap{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.45)}
+.sheetwrap.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:78vh;background:var(--surface);border-radius:18px 18px 0 0;
+  display:flex;flex-direction:column;overflow:hidden}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sheet-head b{font-size:15px}
+.sheet-head button{border:0;background:var(--surface2);color:var(--text);border-radius:10px;width:32px;height:32px;font-size:15px;cursor:pointer}
+.sheet-body{overflow:auto;padding:10px 14px 22px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line);
+  font-size:14.5px;cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow .ar{color:var(--muted);font-size:12.5px}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.sgrid button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;padding:9px 4px;
+  font-family:inherit;font-size:12.5px;cursor:pointer;line-height:1.35}
+.sgrid button small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
+.paperrow{display:flex;gap:10px;margin-top:10px}
+.paperrow button{width:54px;height:54px;border-radius:14px;border:2px solid var(--line);cursor:pointer}
+.paperrow button.on{border-color:var(--accent)}
+#qDim{position:fixed;inset:0;background:#000;pointer-events:none;z-index:24;display:none}
+.paper-white .mushafpage{background:#ffffff !important;border-color:#d8d2c2 !important;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6px #e6e0d0 !important}
+.paper-sepia .mushafpage{background:#f3e7cf !important;border-color:#b99a5f !important;box-shadow:inset 0 0 0 5px #f3e7cf,inset 0 0 0 6px #cdb185 !important}
+.paper-mint .mushafpage{background:#f2f7ef !important;border-color:#a9c49a !important;box-shadow:inset 0 0 0 5px #f2f7ef,inset 0 0 0 6px #c6dab9 !important}
 </style>
 </head>
 <body>
@@ -487,9 +516,14 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
         <button class="btn ghost" id="qPrev" style="margin-top:0;display:none">السابق</button>
       </div>
     </div>
+    <button class="qmenu-btn" id="qMenuBtn" title="قائمة المصحف">☰</button>
+    <div class="sheetwrap" id="qSheet"><div class="sheet">
+      <div class="sheet-head"><b id="shTitle">المصحف</b><button id="shClose">✕</button></div>
+      <div class="sheet-body" id="shBody"></div>
+    </div></div>
     <p class="small" style="margin-top:12px">
-      نص القرآن برسم إملائي مع التشكيل من مصحف Tanzil عبر AlQuran.cloud، والتلاوة من cdn.islamic.network.
-      تقدمك محفوظ على تليفونك، والصوت محتاج إنترنت أما النص فشغال أوفلاين.
+      رسم المصحف وترتيب الصفحات (٦٠٤ صفحة، ١٥ سطر) من مشروع mushaf-text المفتوح برخصة MIT،
+      والتلاوة من cdn.islamic.network. تقدمك محفوظ على تليفونك، والصوت محتاج إنترنت أما النص فشغال أوفلاين.
     </p>
   </section>
 
@@ -699,7 +733,7 @@ const defState = () => ({
   city: 'الفيوم', lat: 29.3074, lon: 30.84, gps: false,
   pray: {fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true},
   qiyam: true, fast: true, fastTime: '21:00', reciter: 'alafasy', scene: true,
-  adhan: {on: true, reciter: 'azan-fakhri'}, qzoom: 1,
+  adhan: {on: true, reciter: 'azan-fakhri'}, qzoom: 1, bm: 0, bright: 100, paper: 'cream',
   rem: {m: {time:'05:30', on:true}, e: {time:'17:30', on:true}, s: {time:'22:00', on:true}, q: {time:'20:00', on:true}}
 });
 let S = load();
@@ -1081,6 +1115,7 @@ function toggleDhikrAudio(key, file, btn){
 /* ================= QURAN ================= */
 const V = D.q.v, NAMES = {};
 D.q.n.forEach(([n, nm]) => NAMES[n] = nm);
+const SURAH_PAGE = {"1": 1, "2": 2, "3": 50, "4": 76, "5": 106, "6": 128, "7": 151, "8": 177, "9": 187, "10": 207, "11": 221, "12": 235, "13": 249, "14": 255, "15": 262, "16": 267, "17": 282, "18": 293, "19": 305, "20": 312, "21": 322, "22": 331, "23": 341, "24": 349, "25": 359, "26": 366, "27": 376, "28": 385, "29": 396, "30": 404, "31": 411, "32": 414, "33": 417, "34": 428, "35": 434, "36": 440, "37": 445, "38": 452, "39": 458, "40": 467, "41": 477, "42": 483, "43": 489, "44": 496, "45": 498, "46": 502, "47": 506, "48": 511, "49": 515, "50": 518, "51": 520, "52": 523, "53": 525, "54": 528, "55": 531, "56": 534, "57": 537, "58": 542, "59": 545, "60": 548, "61": 551, "62": 553, "63": 554, "64": 555, "65": 557, "66": 560, "67": 562, "68": 564, "69": 566, "70": 568, "71": 570, "72": 572, "73": 574, "74": 575, "75": 577, "76": 578, "77": 580, "78": 582, "79": 583, "80": 584, "81": 586, "82": 586, "83": 587, "84": 589, "85": 590, "86": 590, "87": 591, "88": 592, "89": 593, "90": 594, "91": 594, "92": 595, "93": 596, "94": 596, "95": 597, "96": 597, "97": 598, "98": 598, "99": 599, "100": 599, "101": 600, "102": 600, "103": 601, "104": 601, "105": 601, "106": 602, "107": 602, "108": 602, "109": 603, "110": 603, "111": 603, "112": 604, "113": 604, "114": 604};
 const TOTAL_PAGES = V[V.length - 1][2];
 function pageVerses(p){ return V.filter(v => v[2] === p); }
 function qResetIfNeeded(){
@@ -1114,6 +1149,7 @@ function renderQuran(){
   box.innerHTML = html;
   fitMushaf();
   applyQZoom();
+  applyPaper();
   const foot = document.getElementById('qFoot');
   if(foot) foot.innerHTML = '<button class="btn ghost" id="qPrev2" style="margin-top:0;padding:8px 12px;width:auto">‹</button>' +
     '<span class="pnum">' + fmtNum(p) + '</span>' +
@@ -1381,6 +1417,120 @@ function renderIbtihal(){
     '</div>').join('');
   box.dataset.built = '1';
 }
+
+
+/* ================= MUSHAF MENU ================= */
+function applyPaper(){
+  const page = document.querySelector('.mushafpage');
+  if(!page) return;
+  page.classList.remove('paper-white', 'paper-sepia', 'paper-mint');
+  if(S.paper && S.paper !== 'cream') page.classList.add('paper-' + S.paper);
+}
+function applyBright(){
+  let d = document.getElementById('qDim');
+  if(!d){ d = document.createElement('div'); d.id = 'qDim'; document.body.appendChild(d); }
+  const b = (S.bright == null) ? 100 : S.bright;
+  if(b >= 100){ d.style.display = 'none'; }
+  else { d.style.display = 'block'; d.style.opacity = String((100 - b) / 100); }
+}
+function qGoPage(pg){
+  const n = Math.max(1, Math.min(TOTAL_PAGES, parseInt(pg, 10) || 1));
+  S.page = n; save(); renderQuran();
+  setTimeout(() => { fitMushaf(); applyPaper(); }, 90);
+  closeSheet();
+}
+function sheetShow(title, bodyHtml){
+  document.getElementById('shTitle').textContent = title;
+  document.getElementById('shBody').innerHTML = bodyHtml;
+  document.getElementById('qSheet').classList.add('on');
+}
+function closeSheet(){ document.getElementById('qSheet').classList.remove('on'); }
+function menuMain(){
+  const bm = S.bm ? ('صفحة ' + fmtNum(S.bm)) : 'مفيش علامة';
+  const rows = [
+    ['فهرس السور', '١١٤ سورة', 'index'],
+    ['الأجزاء', '٣٠ جزء', 'juz'],
+    ['الصفحات', '١ – ' + fmtNum(TOTAL_PAGES), 'pages'],
+    ['العلامة', bm, 'bm'],
+    ['سطوع الشاشة', fmtNum(S.bright == null ? 100 : S.bright) + '٪', 'bright'],
+    ['الوضع الليلي', '', 'theme'],
+    ['خلفية الصفحة', '', 'paper']
+  ];
+  sheetShow('المصحف', rows.map(r =>
+    '<div class="mrow" data-m="' + r[2] + '"><span>' + r[0] + '</span><span class="ar">' + r[1] + '</span></div>').join(''));
+  document.querySelectorAll('#shBody .mrow').forEach(el => el.onclick = () => {
+    const m = el.dataset.m;
+    if(m === 'index') panelIndex();
+    else if(m === 'juz') panelJuz();
+    else if(m === 'pages') panelPages();
+    else if(m === 'bm') panelBookmark();
+    else if(m === 'bright') panelBright();
+    else if(m === 'paper') panelPaper();
+    else if(m === 'theme'){ const t = document.getElementById('themeBtn'); if(t) t.click(); menuMain(); }
+  });
+}
+function backRow(){ return '<div class="mrow" id="shBack"><span>‹ رجوع</span></div>'; }
+function wireBack(){ const b = document.getElementById('shBack'); if(b) b.onclick = menuMain; }
+function panelIndex(){
+  let html = backRow() + '<div class="sgrid">';
+  for(let n = 1; n <= 114; n++) html += '<button data-p="' + (SURAH_PAGE[n] || 1) + '">' + (NAMES[n] || n) + '<small>ص ' + fmtNum(SURAH_PAGE[n] || 1) + '</small></button>';
+  html += '</div>';
+  sheetShow('فهرس السور', html); wireBack();
+  document.querySelectorAll('#shBody [data-p]').forEach(b => b.onclick = () => qGoPage(b.dataset.p));
+}
+function panelJuz(){
+  let html = backRow() + '<div class="sgrid">';
+  for(let j = 1; j <= 30; j++){
+    const pg = Math.min(TOTAL_PAGES, (j - 1) * 20 + 1);
+    html += '<button data-p="' + pg + '">الجزء ' + fmtNum(j) + '<small>ص ' + fmtNum(pg) + '</small></button>';
+  }
+  html += '</div>';
+  sheetShow('الأجزاء', html); wireBack();
+  document.querySelectorAll('#shBody [data-p]').forEach(b => b.onclick = () => qGoPage(b.dataset.p));
+}
+function panelPages(){
+  const html = backRow() +
+    '<div style="padding:12px 0">' +
+    '<input id="shPageIn" type="number" min="1" max="' + TOTAL_PAGES + '" value="' + S.page + '" ' +
+      'style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-family:inherit;font-size:16px">' +
+    '<button class="btn" id="shPageGo" style="margin-top:10px">روح للصفحة</button>' +
+    '<div class="muted" style="margin-top:8px;font-size:12.5px">من ١ إلى ' + fmtNum(TOTAL_PAGES) + '</div></div>';
+  sheetShow('الصفحات', html); wireBack();
+  document.getElementById('shPageGo').onclick = () => qGoPage(document.getElementById('shPageIn').value);
+}
+function panelBookmark(){
+  const cur = S.bm ? ('العلامة الحالية: صفحة ' + fmtNum(S.bm)) : 'مفيش علامة محفوظة';
+  const html = backRow() +
+    '<div class="mrow" id="shBmSave"><span>حط علامة على الصفحة ' + fmtNum(S.page) + '</span></div>' +
+    (S.bm ? '<div class="mrow" id="shBmGo"><span>روح للعلامة</span><span class="ar">صفحة ' + fmtNum(S.bm) + '</span></div>' +
+            '<div class="mrow" id="shBmDel"><span>امسح العلامة</span></div>' : '') +
+    '<div class="muted" style="padding:12px 0;font-size:12.5px">' + cur + '</div>';
+  sheetShow('العلامة', html); wireBack();
+  document.getElementById('shBmSave').onclick = () => { S.bm = S.page; save(); closeSheet(); };
+  const g = document.getElementById('shBmGo'); if(g) g.onclick = () => qGoPage(S.bm);
+  const d = document.getElementById('shBmDel'); if(d) d.onclick = () => { S.bm = 0; save(); menuMain(); };
+}
+function panelBright(){
+  const b = (S.bright == null) ? 100 : S.bright;
+  const html = backRow() +
+    '<div style="padding:14px 0"><input id="shBr" type="range" min="30" max="100" value="' + b + '" style="width:100%">' +
+    '<div class="muted" style="margin-top:8px;font-size:12.5px" id="shBrLbl">' + fmtNum(b) + '٪</div></div>';
+  sheetShow('سطوع الشاشة', html); wireBack();
+  const inp = document.getElementById('shBr');
+  inp.oninput = () => { S.bright = +inp.value; document.getElementById('shBrLbl').textContent = fmtNum(inp.value) + '٪'; applyBright(); save(); };
+}
+function panelPaper(){
+  const tones = [['cream', '#fbf7ea'], ['white', '#ffffff'], ['sepia', '#f3e7cf'], ['mint', '#f2f7ef']];
+  const html = backRow() + '<div class="paperrow">' + tones.map(t =>
+    '<button data-t="' + t[0] + '" style="background:' + t[1] + '" class="' + ((S.paper || 'cream') === t[0] ? 'on' : '') + '"></button>').join('') + '</div>' +
+    '<div class="muted" style="padding:12px 0;font-size:12.5px">ألوان ورق نرسمها إحنا، مش صور من حد.</div>';
+  sheetShow('خلفية الصفحة', html); wireBack();
+  document.querySelectorAll('#shBody [data-t]').forEach(b => b.onclick = () => { S.paper = b.dataset.t; save(); applyPaper(); panelPaper(); });
+}
+document.getElementById('qMenuBtn').onclick = menuMain;
+document.getElementById('shClose').onclick = closeSheet;
+document.getElementById('qSheet').onclick = e => { if(e.target.id === 'qSheet') closeSheet(); };
+setTimeout(applyBright, 300);
 
 /* ================= TASBIH ================= */
 const DHIKR = ['سُبْحَانَ اللَّه','الْحَمْدُ لِلَّه','اللَّهُ أَكْبَر','لَا إِلَهَ إِلَّا اللَّه','أَسْتَغْفِرُ اللَّه','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّه','اللَّهُمَّ صَلِّ عَلَى مُحَمَّد'];
