@@ -577,6 +577,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
     <div class="card pad" style="margin-bottom:12px">
       <h2>تذكيرات الأذكار والقرآن</h2>
       <div class="banner" id="notifBanner" style="display:none"></div>
+      <button class="btn ghost" id="webNotifBtn" style="margin:0 0 10px">إشعارات المتصفح</button>
       <div id="reminders"></div>
     </div>
     <div class="card pad" style="margin-bottom:12px">
@@ -736,6 +737,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
 </main>
 
 
+<div class="banner" id="prayCheck" style="display:none;position:fixed;left:10px;right:10px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:33"></div>
 <div class="lplayer" id="lPlayer">
   <button class="star" id="lpStar" title="مفضلة">☆</button>
   <button id="lpPrev" title="السابق">⏮</button>
@@ -1057,7 +1059,11 @@ function buildSchedule(){
     let t;
     try{ t = timesFor(day); }catch(e){ continue; }
     Object.keys(PRAY_TITLE).forEach(k => {
-      if(S.pray[k]) push(t[k], k + '-' + key, 'صلاة ' + PRAY_TITLE[k], 'وقت صلاة ' + PRAY_TITLE[k] + ' — ' + fmtTime(t[k]), 'p');
+      if(S.pray[k]){
+        push(t[k], k + '-' + key, 'صلاة ' + PRAY_TITLE[k], 'وقت صلاة ' + PRAY_TITLE[k] + ' — ' + fmtTime(t[k]), 'p');
+        push(new Date(t[k].getTime() + 15 * 60000), 'chk-' + k + '-' + key, 'صليت ' + PRAY_TITLE[k] + '؟',
+             'دوس عشان تأكد إنك صليت وتتحسب في وردك', 'p');
+      }
     });
     // adhkar + quran fixed times
     Object.keys(REM_LABEL).forEach(k => {
@@ -1738,6 +1744,61 @@ function renderNaghamat(){
   box.dataset.built = '1';
 }
 
+
+/* ================= PRAYER ALERTS (web: while the app is open) ================= */
+const ADHAN_WEB = 'audio/azan-fakhri.mp3';
+function dayFlags(){ const l = dayLog(todayStr(), true); if(!l.al) l.al = {}; if(!l.ask) l.ask = {}; return l; }
+function notifyMe(title, body){
+  try{
+    if('Notification' in window && Notification.permission === 'granted'){
+      new Notification(title, {body: body});
+    }
+  }catch(e){}
+}
+function playAdhanWeb(){
+  try{ const a = new Audio(ADHAN_WEB); a.play().catch(() => {}); }catch(e){}
+}
+function showPrayCheck(k){
+  const box = document.getElementById('prayCheck');
+  if(!box) return;
+  box.style.display = 'block';
+  box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+    '<div><b>صليت ' + PRAY_TITLE[k] + '؟</b><div style="font-size:12px;opacity:.8">أكد عشان تتحسب في وردك</div></div>' +
+    '<div style="display:flex;gap:8px">' +
+    '<button class="btn" id="pcYes" style="margin:0;padding:8px 14px">صليت</button>' +
+    '<button class="btn ghost" id="pcNo" style="margin:0;padding:8px 14px">لسه</button></div></div>';
+  document.getElementById('pcYes').onclick = () => {
+    const l = dayLog(todayStr(), true);
+    l.p[k] = 1; save();
+    box.style.display = 'none';
+    renderHome(); renderPrayers();
+  };
+  document.getElementById('pcNo').onclick = () => { box.style.display = 'none'; };
+}
+function tickAlerts(){
+  const now = new Date();
+  let t;
+  try{ t = timesFor(now); }catch(e){ return; }
+  const l = dayFlags();
+  Object.keys(PRAY_TITLE).forEach(k => {
+    const at = t[k];
+    if(!at) return;
+    const ms = now - at;
+    if(ms >= 0 && ms < 90000 && !l.al[k] && S.adhan && S.adhan.on){
+      l.al[k] = 1; save();
+      playAdhanWeb();
+      notifyMe('أذان ' + PRAY_TITLE[k], 'حان الآن وقت صلاة ' + PRAY_TITLE[k] + ' — ' + fmtTime(at));
+    }
+    if(ms >= 15 * 60000 && ms < 100 * 60000 && !l.p[k] && !l.ask[k]){
+      l.ask[k] = 1; save();
+      showPrayCheck(k);
+      notifyMe('صليت ' + PRAY_TITLE[k] + '؟', 'دوس عشان تأكد الصلاة وتتحسب في وردك');
+    }
+  });
+}
+setInterval(tickAlerts, 30000);
+setTimeout(tickAlerts, 5000);
+
 /* ================= TASBIH ================= */
 const DHIKR = ['سُبْحَانَ اللَّه','الْحَمْدُ لِلَّه','اللَّهُ أَكْبَر','لَا إِلَهَ إِلَّا اللَّه','أَسْتَغْفِرُ اللَّه','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّه','اللَّهُمَّ صَلِّ عَلَى مُحَمَّد'];
 function renderTasbih(){
@@ -1999,6 +2060,17 @@ function renderSettings(){
   document.getElementById('wirdSize').value = String(S.wird);
   document.getElementById('themeSel').value = S.theme;
   document.getElementById('wirdHint').textContent = 'الختمة في ' + fmtNum(Math.ceil(TOTAL_PAGES / S.wird)) + ' يوم';
+  const webNotif = document.getElementById('webNotifBtn');
+  if(webNotif){
+    const supported = ('Notification' in window);
+    const state = supported ? Notification.permission : 'unsupported';
+    webNotif.textContent = !supported ? 'المتصفح مش بيدعم الإشعارات'
+      : (state === 'granted' ? 'إشعارات المتصفح مفعّلة ✓' : 'فعّل إشعارات المتصفح');
+    webNotif.onclick = () => {
+      if(!supported) return;
+      Notification.requestPermission().then(() => renderSettings());
+    };
+  }
   const nb = document.getElementById('notifBanner');
   nb.style.display = 'flex';
   if(bridge){
