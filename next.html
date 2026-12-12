@@ -1018,7 +1018,7 @@ function applyQZoom(){
   if(!m || !page) return;
   const z = S.qzoom || 1;
   if('zoom' in m.style){ m.style.zoom = z; } else { m.style.transform = 'scale(' + z + ')'; m.style.transformOrigin = 'top right'; }
-  page.style.overflowX = z > 1 ? 'auto' : 'hidden';
+  page.style.overflowX = 'auto';
   const lbl = document.getElementById('qZoomLbl');
   if(lbl) lbl.textContent = Math.round(z * 100) + '٪';
 }
@@ -1046,7 +1046,7 @@ function fitMushaf(){
   const base = measure(20);
   if(!base) return;
   let size = 20 * avail / base;
-  size = Math.max(12, Math.min(34, size));
+  size = Math.max(21, Math.min(34, size));
   for(let k = 0; k < 8; k++){
     if(measure(size) <= avail - 1) break;
     size -= 0.5;
