@@ -625,11 +625,10 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
       <div class="row">
         <div><div class="lab">صوت الأذان</div><div class="hint">مؤذن تختاره</div></div>
         <select id="adhanReciter">
-          <option value="azan-fakhri">صباح فخري — ٢:٣٨</option>
-          <option value="azan-hassan">مسجد الحسن الثاني — ٢:٥٦</option>
-          <option value="azan-andrew">أذان كامل — ٣:٠٣</option>
-          <option value="azan-aqib">أذان مختصر — ١:٢٦</option>
-          <option value="azan-short">أذان قصير — ٠:٤٢</option>
+          <option value="azan-refat">أذان محمد رفعت — ٤:٢٠</option>
+          <option value="azan-tobar">أذان نصر الدين طوبار — ٤:٤٨</option>
+          <option value="azan-alimahmoud">أذان علي محمود — ٢:٢٩</option>
+          <option value="azan-ramadan">أذان محمود رمضان — ٣:٥٧</option>
         </select>
       </div>
       <div class="row">
@@ -662,8 +661,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
         <a href="https://opendua.org/licence/audio" target="_blank">opendua.org/licence/audio</a>
       </p>
       <p class="small" style="margin-top:10px">
-        الأذان: خمسة تسجيلات من ويكيميديا كومنز — صباح فخري (ملكية عامة)، ومسجد الحسن الثاني بكازابلانكا
-        و«Azan» لـ Andrewler (CC BY-SA 4.0)، و«Aaqib Azeez» و«Adhan» (CC0).
+        الأذان: تسجيلات أرسلها صاحب التطبيق.
         <span id="creditNotif">الإشعارات والأذان بيشتغلوا على الأندرويد بس.</span>
         صور الخلفية: «Forest path surrounded by green trees» لـ Zed Can77 (CC0)، و«ALMA and a Starry Night»
         لـ ESO/B. Tafreshi (twanight.org) برخصة CC BY 4.0 — commons.wikimedia.org.
@@ -784,7 +782,7 @@ const defState = () => ({
   city: 'الفيوم', lat: 29.3074, lon: 30.84, gps: false,
   pray: {fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true},
   qiyam: true, fast: true, fastTime: '21:00', reciter: 'alafasy', scene: true,
-  adhan: {on: true, reciter: 'azan-fakhri'}, qzoom: 1, bm: 0, bright: 100, paper: 'cream', tafsir: 'kathir', tj: true,
+  adhan: {on: true, reciter: 'azan-refat'}, qzoom: 1, bm: 0, bright: 100, paper: 'cream', tafsir: 'kathir', tj: true,
   rem: {m: {time:'05:30', on:true}, e: {time:'17:30', on:true}, s: {time:'22:00', on:true}, q: {time:'20:00', on:true}}
 });
 let S = load();
@@ -1804,7 +1802,7 @@ function renderNaghamat(){
 
 
 /* ================= PRAYER ALERTS (web: while the app is open) ================= */
-const ADHAN_WEB = 'audio/azan-fakhri.mp3';
+const ADHAN_WEB = () => 'adhan/' + (S.adhan.reciter || 'azan-refat') + '.mp3';
 function dayFlags(){ const l = dayLog(todayStr(), true); if(!l.al) l.al = {}; if(!l.ask) l.ask = {}; return l; }
 function notifyMe(title, body){
   try{
@@ -1816,7 +1814,7 @@ function notifyMe(title, body){
 function playAdhanWeb(){
   // in the Android build the native alarm plays the full adhan, so do not double up
   if(typeof bridge !== 'undefined' && bridge && bridge.testAdhan) return;
-  try{ const a = new Audio(ADHAN_WEB); a.play().catch(() => {}); }catch(e){}
+  try{ const a = new Audio(ADHAN_WEB()); a.play().catch(() => {}); }catch(e){}
 }
 function showPrayCheck(k){
   const box = document.getElementById('prayCheck');
@@ -2138,7 +2136,7 @@ function renderSettings(){
   ao.checked = !!S.adhan.on;
   ao.onchange = e => { S.adhan.on = e.target.checked; save(); pushAdhan(); };
   const ar = document.getElementById('adhanReciter');
-  ar.value = S.adhan.reciter || 'azan-fakhri';
+  ar.value = S.adhan.reciter || 'azan-refat';
   ar.onchange = () => { S.adhan.reciter = ar.value; save(); pushAdhan(); };
   const ta = document.getElementById('testAdhan');
   ta.onclick = () => {
