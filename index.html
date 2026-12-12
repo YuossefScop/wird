@@ -1172,6 +1172,9 @@ function renderQuran(){
       if(f.k === 'n') curA = f.v;
       else if(f.k === 'w') f.a = curA;
     }
+    const firstNum = flat.findIndex(f => f.k === 'n');
+    const contRef = (firstNum > 0 && flat[0].k === 'w') ? (flat[0].s + ':' + flat[0].a) : null;
+    const offs = {};
     let curLine = -1, line = '';
     const flush = () => { if(line){ html += '<div class="mline"><span class="lt">' + line + '</span></div>'; line = ''; } };
     flat.forEach(f => {
@@ -1180,7 +1183,10 @@ function renderQuran(){
       if(f.k === 'b'){ html += '<div class="basmala">' + BASMALA + '</div>'; return; }
       if(f.k === 'n'){ line += '<span class="num" data-s="' + f.s + '" data-a="' + f.v + '">' + fmtNum(f.v) + '</span> '; return; }
       const ref = f.s + ':' + (f.a == null ? '' : f.a);
-      line += tjColourWord(ref, f.v, VKEY[ref] || '') + ' ';
+      if(ref === contRef){ line += '<span class="w">' + f.v + '</span> '; return; }
+      const o = offs[ref] || 0;
+      line += tjColourWord(ref, f.v, o) + ' ';
+      offs[ref] = o + f.v.length + 1;
     });
     flush();
   } else {
@@ -1340,41 +1346,21 @@ function tjParse(){
   }
   return tjMap;
 }
-const tjWordCache = {};
-function tjWords(ref, text){
-  if(tjWordCache[ref]) return tjWordCache[ref];
-  const out = []; let off = 0;
-  text.split(/\s+/).forEach(w => {
-    if(!w) return;
-    const at = text.indexOf(w, off);
-    out.push({w: w, at: at < 0 ? off : at});
-    off = (at < 0 ? off : at) + w.length + 1;
-  });
-  tjWordCache[ref] = out;
-  return out;
-}
-function tjColourWord(ref, word, text){
+function tjColourWord(ref, word, off){
   const spans = tjParse()[ref];
   if(!spans || S.tj === false) return '<span class="w">' + word + '</span>';
-  const ws = tjWords(ref, text);
-  const hit = ws.filter(x => x.w === word);
-  if(!hit.length) return '<span class="w">' + word + '</span>';
-  // pick the first occurrence that has any span inside it
-  for(const cand of hit){
-    const a = cand.at, b = a + word.length;
-    const inside = spans.filter(sp => sp[1] > a && sp[0] < b);
-    if(!inside.length) continue;
-    let html = '', cur = a;
-    inside.forEach(sp => {
-      const s0 = Math.max(sp[0], a), e0 = Math.min(sp[1], b);
-      if(s0 > cur) html += word.slice(cur - a, s0 - a);
-      html += '<span class="tj tj' + sp[2] + '">' + word.slice(s0 - a, e0 - a) + '</span>';
-      cur = e0;
-    });
-    if(cur < b) html += word.slice(cur - a);
-    return html;
-  }
-  return '<span class="w">' + word + '</span>';
+  const a = off, b = off + word.length;
+  const inside = spans.filter(sp => sp[1] > a && sp[0] < b);
+  if(!inside.length) return '<span class="w">' + word + '</span>';
+  let html = '', cur = a;
+  inside.forEach(sp => {
+    const s0 = Math.max(sp[0], a), e0 = Math.min(sp[1], b);
+    if(s0 > cur) html += word.slice(cur - a, s0 - a);
+    html += '<span class="tj tj' + sp[2] + '">' + word.slice(s0 - a, e0 - a) + '</span>';
+    cur = e0;
+  });
+  if(cur < b) html += word.slice(cur - a);
+  return html;
 }
 
 /* ================= LISTENING (one section: recitations, later radio + ibtihalat) ================= */
