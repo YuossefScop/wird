@@ -7,9 +7,10 @@
 <title>وِرد — أذكار وقرآن</title>
 <style>
 :root{
-  --bg:#faf6ec; --surface:#fffdf7; --surface2:#f2ecdd; --text:#33352f; --muted:#7d8177;
-  --accent:#4a7f68; --accent-soft:#e6efe7; --gold:#a98545; --line:#e8e1cf;
-  --done:#5f9c7d; --shadow:0 2px 12px rgba(70,60,40,.05);
+  --bg:#f8f5ec; --surface:#fffef9; --surface2:#f1ecdd; --text:#33352f; --muted:#7d8177;
+  --accent:#0f7a58; --accent-soft:#e0f3e9; --gold:#b8863b; --line:#e6dfcd;
+  --done:#12a06b; --shadow:0 2px 12px rgba(70,60,40,.06);
+  --hero1:#0a6a4c; --hero2:#12996b; --hero3:#23b87c;
 }
 :root{
   --mushaf-bg:#fbf8ef; --mushaf-band:#eef3ee; --mushaf-line:#d9d2bd; --mushaf-accent:#3d6f5e;
@@ -21,8 +22,9 @@ html[data-scene="day"]{--scene:url('bg/day.jpg')}
 html[data-scene="night"]{--scene:url('bg/night.jpg')}
 html[data-theme="dark"]{
   --bg:#14161a; --surface:#1c1f24; --surface2:#23272d; --text:#e2e2da; --muted:#9aa09a;
-  --accent:#79b79a; --accent-soft:#22322b; --gold:#c9ab74; --line:#2b3038;
-  --done:#79b79a; --shadow:0 2px 12px rgba(0,0,0,.3);
+  --accent:#4fd3a2; --accent-soft:#17342a; --gold:#d8b878; --line:#2b3038;
+  --done:#4fd3a2; --shadow:0 2px 12px rgba(0,0,0,.3);
+  --hero1:#0a2f24; --hero2:#0d5440; --hero3:#12795a;
 }
 @font-face{font-family:'Naskh';src:url('fonts/naskh.woff2') format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:'SansAr';src:url('fonts/sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
@@ -177,6 +179,73 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
 .pitem.next .pt{color:#fff}
 .pitem.next .hint{color:#e7f4ee}
 .pitem .hint{font-size:11px;color:var(--muted)}
+/* ===== home ===== */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:18px;margin-bottom:14px;
+  background:linear-gradient(135deg,var(--hero1),var(--hero2) 58%,var(--hero3));color:#fff;
+  box-shadow:0 10px 26px rgba(15,120,88,.22)}
+.hero::after{content:"";position:absolute;top:-70px;left:-40px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 70%);pointer-events:none}
+.heroTop{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;opacity:.95;position:relative;z-index:1}
+.heroNext{position:relative;z-index:1;margin-top:14px}
+.hnLabel{font-size:12px;opacity:.85}
+.hnName{font-size:28px;font-weight:700;line-height:1.45}
+.hnTime{font-size:15px;opacity:.95}
+.hnCd{margin-top:12px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.17);
+  border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 14px;font-size:13.5px}
+.hnCd b{font-size:17px;letter-spacing:.4px}
+.pticks{margin-top:4px}
+.ptick{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ptick:last-child{border-bottom:0}
+.ptick .nm{flex:1;font-weight:600;font-size:15px}
+.ptick .tm{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ptick .tick{width:34px;height:34px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);
+  color:transparent;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.ptick.on .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+.ptick.next .nm{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:2px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:11px 5px;display:flex;
+  flex-direction:column;align-items:center;gap:7px;cursor:pointer;box-shadow:var(--shadow);font-family:inherit;color:var(--text)}
+.tile .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px}
+.tile .lb{font-size:11.5px;font-weight:600;text-align:center;line-height:1.35}
+.tile:active{transform:scale(.97)}
+html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
+/* ===== calendar / fasting ===== */
+.calHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.calTitle{font-size:16px;font-weight:700;text-align:center}
+.calSub{font-size:12px;color:var(--muted);text-align:center;margin-top:2px}
+.calNav{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;padding:7px 11px;font-family:inherit;font-size:12.5px;cursor:pointer}
+.calDows,.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calDows div{text-align:center;font-size:10.5px;color:var(--muted);padding-bottom:5px}
+.calCell{position:relative;aspect-ratio:1/1.08;border-radius:12px;border:1px solid var(--line);background:var(--surface2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:2px;
+  font-family:inherit;color:var(--text)}
+.calCell.off{visibility:hidden}
+.calCell .d{font-size:13.5px;font-weight:700;line-height:1.1}
+.calCell .h{font-size:9.5px;color:var(--muted);line-height:1.1}
+.calCell .mk{display:flex;gap:2px;margin-top:3px;height:5px}
+.calCell .mk i{width:4px;height:4px;border-radius:50%;background:var(--line);display:block}
+.calCell .mk i.on{background:var(--accent)}
+.calCell.fasted{background:var(--accent-soft);border-color:var(--accent)}
+.calCell.today{box-shadow:0 0 0 2px var(--accent)}
+.calCell.sel{outline:2px solid var(--gold);outline-offset:1px}
+.calCell .cres{position:absolute;top:1px;left:2px;font-size:9px;line-height:1}
+.dayHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.dayDate{font-weight:700;font-size:15px}
+.dayHij{font-size:12px;color:var(--muted)}
+.fastBtn{width:100%;border-radius:16px;border:1.5px dashed var(--line);background:var(--surface2);color:var(--text);
+  font-family:inherit;font-size:14.5px;font-weight:700;padding:13px;cursor:pointer;margin:2px 0 12px}
+.fastBtn.on{background:var(--accent);border-color:var(--accent);color:#fff;border-style:solid}
+.prow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.prow:last-child{border-bottom:0}
+.prow .nm{flex:1;font-weight:600;font-size:14.5px}
+.prow .tm{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prow .tick{width:30px;height:30px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);
+  color:transparent;display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+.prow.on .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+.stat2{display:flex;gap:10px;margin-top:12px}
+.stat2 > div{flex:1;text-align:center;background:var(--surface2);border-radius:14px;padding:10px 6px}
+.stat2 b{display:block;font-size:19px;color:var(--accent)}
+.stat2 span{font-size:11px;color:var(--muted)}
 .countdown{text-align:center;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .countdown b{color:var(--accent);font-size:18px}
 </style>
@@ -206,8 +275,61 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
 
 <main class="wrap">
 
+  <!-- ===== HOME ===== -->
+  <section class="view on" id="v-h">
+    <div class="hero">
+      <div class="heroTop">
+        <div id="hCity">—</div>
+        <div id="hHijri">—</div>
+      </div>
+      <div class="heroNext">
+        <div class="hnLabel">الصلاة الجاية</div>
+        <div class="hnName" id="hNextName">—</div>
+        <div class="hnTime" id="hNextTime">—</div>
+        <div class="hnCd" id="hCd">—</div>
+      </div>
+    </div>
+    <div class="card pad" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <h2 style="margin:0">صلوات النهاردة</h2>
+        <span class="muted" id="hTicks">0/5</span>
+      </div>
+      <div class="pticks" id="hPrayList"></div>
+    </div>
+    <div class="grid" id="hGrid"></div>
+  </section>
+
+  <!-- ===== FASTING / CALENDAR ===== -->
+  <section class="view" id="v-f">
+    <div class="card pad" style="margin-bottom:12px">
+      <div class="calHead">
+        <button class="calNav" id="calPrev">الشهر السابق</button>
+        <div>
+          <div class="calTitle" id="calTitle">—</div>
+          <div class="calSub" id="calSub">—</div>
+        </div>
+        <button class="calNav" id="calNext">الشهر التالي</button>
+      </div>
+      <div class="calDows" id="calDows"></div>
+      <div class="calGrid" id="calGrid"></div>
+      <div class="stat2">
+        <div><b id="stFast">0</b><span>أيام صمتها الشهر ده</span></div>
+        <div><b id="stPray">0</b><span>صلوات علّمتها</span></div>
+      </div>
+    </div>
+    <div class="card pad">
+      <div class="dayHead">
+        <div class="dayDate" id="dayDate">—</div>
+        <div class="dayHij" id="dayHij">—</div>
+      </div>
+      <button class="fastBtn" id="fastBtn">علّم إنك صمت اليوم ده</button>
+      <div id="dayPray"></div>
+      <p class="small" style="margin:10px 0 0">كل اللي بتعلّمه هنا محفوظ على تليفونك، والشهر بيفضل زي ما سيبته.</p>
+    </div>
+  </section>
+
   <!-- ===== ADHKAR ===== -->
-  <section class="view on" id="v-az">
+  <section class="view" id="v-az">
     <div class="banner" id="dueBanner" style="display:none"></div>
     <div class="card sec" data-open="m">
       <div class="ico">☀️</div>
@@ -406,6 +528,7 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
         وبترقيم الكتاب (حصن المسلم · رقم)، مع تسجيل صوتي للشيخ محمد جمعة.
         نص القرآن برسم إملائي مع التشكيل من مصحف Tanzil عبر AlQuran.cloud، والتلاوة من cdn.islamic.network.
         مواقيت الصلاة محسوبة على التليفون بمكتبة Adhan بطريقة الهيئة المصرية العامة للمساحة.
+        التاريخ الهجري بيتحوّل بتقويم أم القرى على التليفون نفسه، من غير إنترنت.
       </p>
       <p class="small" style="margin-top:10px">
         بيانات الأذكار والتسجيلات الصوتية من OpenDua نسخة v0.0.5 (opendua.org)، من Ihsan Labs في Human Development Fund،
@@ -432,10 +555,10 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
 </main>
 
 <nav class="tabs">
-  <button class="tab on" data-tab="az"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.3 5.1 5.1 2.3-5.1 2.3L12 18l-2.3-5.1L4.6 10.6l5.1-2.3z"/><path d="M18.5 16.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/></svg><span>أذكار</span></button>
-  <button class="tab" data-tab="p"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>المواقيت</span></button>
+  <button class="tab on" data-tab="h"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
+  <button class="tab" data-tab="az"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.3 5.1 5.1 2.3-5.1 2.3L12 18l-2.3-5.1L4.6 10.6l5.1-2.3z"/><path d="M18.5 16.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/></svg><span>أذكار</span></button>
   <button class="tab" data-tab="q"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7h8M8 11h8"/></svg><span>قرآن</span></button>
-  <button class="tab" data-tab="t"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="2.6" r="1.4"/><circle cx="12" cy="21.4" r="1.4"/><circle cx="2.6" cy="12" r="1.4"/><circle cx="21.4" cy="12" r="1.4"/><path d="M12 19v3.4"/></svg><span>مسبحة</span></button>
+  <button class="tab" data-tab="f"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg><span>صيام</span></button>
   <button class="tab" data-tab="s"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg><span>إعدادات</span></button>
 </nav>
 
@@ -449,7 +572,7 @@ const CITIES = D.cities;
 /* ---------- state ---------- */
 const K = 'wird.v1';
 const defState = () => ({
-  azDate: '', az: {m:{}, e:{}, s:{}},
+  azDate: '', az: {m:{}, e:{}, s:{}}, log:{}, calMonth:'', calSel:'',
   page: 1, qDate: '', qToday: 0, qStreak: 0, qLast: '',
   wird: 1, theme: 'auto',
   tasbih: {dhikr: 0, count: 0, target: 33, rounds: 0, total: 0},
@@ -471,6 +594,7 @@ function load(){
     out.pray = Object.assign(d.pray, s.pray || {});
     out.az = Object.assign(d.az, s.az || {});
     out.adhan = Object.assign(d.adhan, s.adhan || {});
+    out.log = s.log || {};
     return out;
   }catch(e){ return defState(); }
 }
@@ -536,10 +660,13 @@ const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآ
 
 /* ---------- tabs ---------- */
 function showTab(name){
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  const map = {az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s'};
+  const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s'};
+  const hl = ['h','az','q','f','s'].indexOf(name) >= 0 ? name : 'h';
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === hl));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
-  document.getElementById(map[name]).classList.add('on');
+  document.getElementById(map[name] || 'v-h').classList.add('on');
+  if(name === 'h') renderHome();
+  if(name === 'f') renderFasting();
   if(name === 'q') renderQuran();
   if(name === 't') renderTasbih();
   if(name === 'p') renderPrayers();
@@ -905,6 +1032,186 @@ document.querySelectorAll('#targetChips .chip').forEach(b => b.onclick = () => {
 });
 document.getElementById('tasbihReset').onclick = () => { S.tasbih.count = 0; save(); renderTasbih(); };
 
+
+/* ================= HOME ================= */
+const P5 = [['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+const TILES = [
+  {l:'أذكار الصباح', i:'☀️', bg:'#fff3d6', go:()=>{ showTab('az'); openSection('m'); }},
+  {l:'أذكار المساء', i:'🌤️', bg:'#e6f0ff', go:()=>{ showTab('az'); openSection('e'); }},
+  {l:'أذكار النوم', i:'🌙', bg:'#efe9ff', go:()=>{ showTab('az'); openSection('s'); }},
+  {l:'القرآن', i:'📖', bg:'#e2f3ea', go:()=>showTab('q')},
+  {l:'الصيام والتقويم', i:'🗓️', bg:'#e3f5f6', go:()=>showTab('f')},
+  {l:'المسبحة', i:'📿', bg:'#ffe9ee', go:()=>showTab('t')},
+  {l:'مواقيت الصلاة', i:'🕌', bg:'#e8f6ec', go:()=>showTab('p')},
+  {l:'الإعدادات', i:'⚙️', bg:'#f1ecdd', go:()=>showTab('s')}
+];
+function dayLog(key, create){
+  const k = key || todayStr();
+  if(!S.log[k]){
+    if(!create) return {f:0, p:{}};
+    S.log[k] = {f:0, p:{}};
+  }
+  if(!S.log[k].p) S.log[k].p = {};
+  return S.log[k];
+}
+function nextPrayer(){
+  const now = new Date();
+  const t = timesFor(now);
+  let key = null, at = null;
+  P5.forEach(p => { if(!at && t[p[0]].getTime() > now.getTime()){ key = p[0]; at = t[p[0]]; } });
+  if(!at){
+    const tom = new Date(now); tom.setDate(tom.getDate() + 1);
+    const tt = timesFor(tom); key = 'fajr'; at = tt.fajr;
+  }
+  return {key:key, at:at, t:t};
+}
+let cdAt = null;
+function paintCd(){
+  const el = document.getElementById('hCd');
+  if(!el) return;
+  const now = Date.now();
+  if(!cdAt || cdAt.getTime() <= now) cdAt = nextPrayer().at;
+  const diff = Math.max(0, cdAt.getTime() - now);
+  const hh = Math.floor(diff / 3600000), mm = Math.floor((diff % 3600000) / 60000), ss = Math.floor((diff % 60000) / 1000);
+  el.innerHTML = 'باقي <b>' + fmtNum(hh) + ':' + pad2(mm) + ':' + pad2(ss) + '</b>';
+}
+function renderGrid(){
+  const box = document.getElementById('hGrid');
+  if(!box || box.dataset.built) return;
+  TILES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.innerHTML = '<span class="ic" style="background:' + t.bg + '">' + t.i + '</span><span class="lb">' + t.l + '</span>';
+    b.onclick = t.go;
+    box.appendChild(b);
+  });
+  box.dataset.built = '1';
+}
+function renderHome(){
+  const now = new Date();
+  const n = nextPrayer();
+  cdAt = n.at;
+  const h = hijriOf(now);
+  document.getElementById('hCity').textContent = '📍 ' + (S.gps ? 'موقعي الحالي' : S.city);
+  document.getElementById('hHijri').textContent = h ? (fmtNum(h.day) + ' ' + HIJRI_MONTHS[h.month - 1] + ' ' + fmtNum(h.year) + 'هـ') : '';
+  const nm = P5.filter(p => p[0] === n.key)[0];
+  document.getElementById('hNextName').textContent = nm ? nm[1] : '';
+  document.getElementById('hNextTime').textContent = 'الساعة ' + fmtTime(n.at);
+  paintCd();
+  const lg = dayLog(todayStr(), false);
+  const box = document.getElementById('hPrayList');
+  box.innerHTML = '';
+  let done = 0;
+  P5.forEach(p => {
+    const k = p[0], label = p[1];
+    const on = !!lg.p[k];
+    if(on) done++;
+    const row = document.createElement('div');
+    row.className = 'ptick' + (on ? ' on' : '') + (k === n.key ? ' next' : '');
+    row.innerHTML = '<div class="tick">✓</div><div class="nm">' + label + '</div><div class="tm">' + fmtTime(n.t[k]) + '</div>';
+    row.onclick = () => {
+      const l = dayLog(todayStr(), true);
+      if(l.p[k]) delete l.p[k]; else l.p[k] = 1;
+      save(); renderHome();
+    };
+    box.appendChild(row);
+  });
+  document.getElementById('hTicks').textContent = fmtNum(done) + '/٥';
+  renderGrid();
+}
+
+/* ================= FASTING CALENDAR ================= */
+function monthKeyOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+function shiftMonth(delta){
+  if(!S.calMonth) S.calMonth = monthKeyOf(new Date());
+  const p = S.calMonth.split('-').map(Number);
+  S.calMonth = monthKeyOf(new Date(p[0], p[1] - 1 + delta, 1));
+  save(); renderFasting();
+}
+document.getElementById('calPrev').onclick = () => shiftMonth(-1);
+document.getElementById('calNext').onclick = () => shiftMonth(1);
+function renderFasting(){
+  if(!S.calMonth) S.calMonth = monthKeyOf(new Date());
+  if(!S.calSel) S.calSel = todayStr();
+  const p = S.calMonth.split('-').map(Number);
+  const yy = p[0], mm = p[1];
+  const first = new Date(yy, mm - 1, 1);
+  const days = new Date(yy, mm, 0).getDate();
+  const startDow = first.getDay();
+  document.getElementById('calTitle').textContent = AR_MONTHS[mm - 1] + ' ' + fmtNum(yy);
+  const h1 = hijriOf(first), h2 = hijriOf(new Date(yy, mm - 1, days));
+  let sub = '';
+  if(h1 && h2){
+    sub = (h1.month === h2.month)
+      ? HIJRI_MONTHS[h1.month - 1] + ' ' + fmtNum(h1.year) + 'هـ'
+      : HIJRI_MONTHS[h1.month - 1] + ' – ' + HIJRI_MONTHS[h2.month - 1] + ' ' + fmtNum(h2.year) + 'هـ';
+  }
+  document.getElementById('calSub').textContent = sub;
+  document.getElementById('calDows').innerHTML = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].map(x => '<div>' + x + '</div>').join('');
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  for(let i = 0; i < startDow; i++){
+    const c = document.createElement('div'); c.className = 'calCell off'; grid.appendChild(c);
+  }
+  const tk = todayStr();
+  let fasted = 0, prayed = 0;
+  for(let d = 1; d <= days; d++){
+    const dt = new Date(yy, mm - 1, d);
+    const key = dstr(dt);
+    const hh = hijriOf(dt);
+    const lg = S.log[key] || {f:0, p:{}};
+    const pr = lg.p || {};
+    const doneN = P5.filter(x => pr[x[0]]).length;
+    if(lg.f) fasted++;
+    prayed += doneN;
+    const cell = document.createElement('button');
+    cell.className = 'calCell' + (lg.f ? ' fasted' : '') + (key === tk ? ' today' : '') + (key === S.calSel ? ' sel' : '');
+    let dots = '';
+    P5.forEach(x => { dots += '<i class="' + (pr[x[0]] ? 'on' : '') + '"></i>'; });
+    cell.innerHTML = (lg.f ? '<span class="cres">🌙</span>' : '') +
+      '<span class="d">' + fmtNum(d) + '</span><span class="h">' + (hh ? fmtNum(hh.day) : '') + '</span>' +
+      '<span class="mk">' + dots + '</span>';
+    cell.onclick = () => { S.calSel = key; save(); renderFasting(); };
+    grid.appendChild(cell);
+  }
+  document.getElementById('stFast').textContent = fmtNum(fasted);
+  document.getElementById('stPray').textContent = fmtNum(prayed);
+  renderDayCard();
+}
+function renderDayCard(){
+  const key = S.calSel || todayStr();
+  const dt = new Date(key + 'T12:00:00');
+  const hh = hijriOf(dt);
+  document.getElementById('dayDate').textContent = AR_DAYS[dt.getDay()] + ' ' + fmtNum(dt.getDate()) + ' ' + AR_MONTHS[dt.getMonth()] + ' ' + fmtNum(dt.getFullYear());
+  document.getElementById('dayHij').textContent = hh ? (fmtNum(hh.day) + ' ' + HIJRI_MONTHS[hh.month - 1] + ' ' + fmtNum(hh.year) + 'هـ') : '';
+  const lg = S.log[key] || {f:0, p:{}};
+  const fb = document.getElementById('fastBtn');
+  fb.className = 'fastBtn' + (lg.f ? ' on' : '');
+  fb.textContent = lg.f ? '🌙 صمت اليوم ده — اضغط للتراجع' : 'علّم إنك صمت اليوم ده';
+  fb.onclick = () => {
+    const l = dayLog(key, true);
+    l.f = l.f ? 0 : 1;
+    save(); renderFasting();
+  };
+  let t = null;
+  try{ t = timesFor(dt); }catch(e){}
+  const box = document.getElementById('dayPray');
+  box.innerHTML = '';
+  P5.forEach(p => {
+    const k = p[0], label = p[1];
+    const on = !!lg.p[k];
+    const row = document.createElement('div');
+    row.className = 'prow' + (on ? ' on' : '');
+    row.innerHTML = '<div class="tick">✓</div><div class="nm">' + label + '</div><div class="tm">' + (t ? fmtTime(t[k]) : '') + '</div>';
+    row.onclick = () => {
+      const l = dayLog(key, true);
+      if(l.p[k]) delete l.p[k]; else l.p[k] = 1;
+      save(); renderFasting();
+    };
+    box.appendChild(row);
+  });
+}
+
 /* ================= SETTINGS ================= */
 function renderSettings(){
   const box = document.getElementById('reminders');
@@ -1003,7 +1310,7 @@ function showIntro(){
 
 /* ================= BOOT ================= */
 function boot(){
-  applyTheme(); applyScene(); pushAdhan(); paintDate(); paintAzCards(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); pushSchedule();
+  applyTheme(); applyScene(); pushAdhan(); paintDate(); paintAzCards(); renderHome(); renderFasting(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); pushSchedule();
 }
 window.openReminder = function(tab){
   if(tab === 'q'){ showTab('q'); return; }
@@ -1013,11 +1320,19 @@ window.openReminder = function(tab){
 };
 boot();
 showIntro();
-setInterval(() => { paintAzCards(); applyScene(); }, 60000);
+setInterval(() => {
+  paintAzCards(); applyScene();
+  const hv = document.getElementById('v-h');
+  if(hv && hv.classList.contains('on')) renderHome();
+}, 60000);
+setInterval(() => {
+  const hv = document.getElementById('v-h');
+  if(hv && hv.classList.contains('on')) paintCd();
+}, 1000);
 (function deepLink(){
   const h = (location.hash || '').replace('#','');
   if(h === 'list'){ showTab('az'); openSection('m'); }
-  else if(['az','p','q','t','s'].indexOf(h) >= 0){ showTab(h); }
+  else if(['h','f','az','p','q','t','s'].indexOf(h) >= 0){ showTab(h); }
 })();
 </script>
 </body>
