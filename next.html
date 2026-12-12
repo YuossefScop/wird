@@ -1220,6 +1220,13 @@ function toggleFav(n){
   if(k >= 0) a.splice(k, 1); else a.push(n);
   save(); renderListen(); renderFav(); lPaint();
 }
+function bareAr(t){
+  return String(t == null ? '' : t)
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647');
+}
 function lItems(n){ return V.filter(v => v[0] === n); }
 function lReciter(){ return RECITERS[S.reciter] || RECITERS.alafasy; }
 function lTitle(){
@@ -1276,7 +1283,7 @@ function renderListen(){
     const rows = [];
     for(let n = 1; n <= 114; n++){
       const nm = NAMES[n] || '';
-      if(q && nm.indexOf(q) < 0 && String(n).indexOf(q) < 0) continue;
+      if(q && bareAr(nm).indexOf(bareAr(q)) < 0 && String(n).indexOf(q) < 0) continue;
       rows.push('<div class="lrow"><div class="n">' + n + '</div><div class="nm">' + nm + '</div>' +
         '<button data-star="' + n + '">' + (isFav(n) ? '★' : '☆') + '</button>' +
         '<button data-play="' + n + '">▶</button></div>');
@@ -1307,12 +1314,12 @@ function renderSearch(){
     if(!q){ out.innerHTML = '<div class="muted" style="padding:8px">اكتب حاجة فوق.</div>'; return; }
     let html = '';
     const hits = [];
-    for(let n = 1; n <= 114; n++) if((NAMES[n] || '').indexOf(q) >= 0) hits.push(n);
+    for(let n = 1; n <= 114; n++) if(bareAr(NAMES[n]).indexOf(bareAr(q)) >= 0) hits.push(n);
     if(hits.length) html += '<div class="dref">سور</div>' + hits.slice(0, 20).map(n =>
       '<div class="sres" data-surah="' + n + '"><b>' + NAMES[n] + '</b> · سورة ' + n + '</div>').join('');
     const az = [];
     Object.keys(SEC).forEach(k => (SEC[k].items || []).forEach((it, i) => {
-      if((it.t || '').indexOf(q) >= 0) az.push({k, i, sec: SEC[k].title});
+      if(bareAr(it.t).indexOf(bareAr(q)) >= 0) az.push({k, i, sec: SEC[k].title});
     }));
     if(az.length) html += '<div class="dref" style="margin-top:10px">أذكار</div>' + az.slice(0, 20).map(a =>
       '<div class="sres" data-az="' + a.k + '">' + a.sec + '</div>').join('');
