@@ -1176,14 +1176,16 @@ function fitMushaf(){
   m.style.wordSpacing = ws + 'px';
   let guard = 0;
   while(widest() > availW + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
-  m.style.setProperty('--mlh', '1.6');
+  const fs = parseFloat(m.style.fontSize) || 20;
+  let L = fs * 1.55;
+  m.style.setProperty('--mlh', L + 'px');
   for(let k = 0; k < 6; k++){
     const h = m.getBoundingClientRect().height;
     if(!h) break;
-    const cur = parseFloat(getComputedStyle(m).lineHeight) || h / lines.length;
-    const next = cur * (availH / h);
-    m.style.setProperty('--mlh', next + 'px');
-    if(Math.abs(availH - m.getBoundingClientRect().height) < 1.5) break;
+    if(Math.abs(availH - h) < 1.5) break;
+    L = L * (availH / h);
+    if(L < fs * 1.08) L = fs * 1.08;
+    m.style.setProperty('--mlh', L + 'px');
   }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
