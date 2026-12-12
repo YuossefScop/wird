@@ -11,6 +11,12 @@
   --accent:#4a7f68; --accent-soft:#e6efe7; --gold:#a98545; --line:#e8e1cf;
   --done:#5f9c7d; --shadow:0 2px 12px rgba(70,60,40,.05);
 }
+:root{
+  --mushaf-bg:#fbf8ef; --mushaf-band:#eef3ee; --mushaf-line:#d9d2bd; --mushaf-accent:#3d6f5e;
+}
+html[data-theme="dark"]{
+  --mushaf-bg:#1b201d; --mushaf-band:#212b26; --mushaf-line:#2f3a33; --mushaf-accent:#8fc7ae;
+}
 html[data-scene="day"]{--scene:url('bg/day.jpg')}
 html[data-scene="night"]{--scene:url('bg/night.jpg')}
 html[data-theme="dark"]{
@@ -92,7 +98,34 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 .mushaf{font-family:"Naskh","Noto Naskh Arabic",serif;font-size:22px;line-height:2.4;text-align:justify;direction:rtl}
 .mushaf .surah{text-align:center;color:var(--accent);font-family:"Noto Kufi Arabic",sans-serif;font-size:15px;font-weight:700;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 0;margin:14px 0}
 .mushaf .basmala{text-align:center;color:var(--muted);margin:8px 0 12px;font-size:19px}
-.mushaf .num{font-size:13px;color:var(--gold);font-family:"Noto Kufi Arabic",sans-serif;padding:0 2px;vertical-align:middle}
+.mushaf .num{
+  display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;margin:0 .18em;
+  border:1px solid var(--mushaf-line);border-radius:50%;color:var(--mushaf-accent);
+  font-family:"SansAr",sans-serif;font-size:.52em;vertical-align:middle;line-height:1
+}
+.mushafpage{
+  position:relative;background:var(--mushaf-bg);border:1px solid var(--mushaf-line);
+  border-radius:14px;padding:26px 20px 20px;
+  box-shadow:0 0 0 6px var(--mushaf-bg),0 0 0 7px var(--mushaf-line);
+  margin:6px 2px 14px;
+}
+.mushafpage::before,.mushafpage::after{
+  content:"";position:absolute;width:26px;height:26px;pointer-events:none;
+  border:2px solid var(--mushaf-accent);opacity:.55;
+}
+.mushafpage::before{top:8px;right:8px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.mushafpage::after{bottom:8px;left:8px;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.mushaf .surah{
+  text-align:center;color:var(--mushaf-accent);font-family:"SansAr",sans-serif;font-size:14px;font-weight:700;
+  background:var(--mushaf-band);border:1px solid var(--mushaf-line);border-radius:10px;
+  padding:7px 10px;margin:4px 0 14px;letter-spacing:.3px
+}
+.mushaf .basmala{text-align:center;color:var(--mushaf-accent);margin:0 0 12px;font-size:.95em;opacity:.85}
+.mushaffoot{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.mushaffoot .pnum{
+  display:inline-grid;place-items:center;min-width:2.2em;height:2.2em;border-radius:50%;
+  border:1px solid var(--mushaf-line);color:var(--mushaf-accent);font-size:13px;background:var(--mushaf-band)
+}
 .btn{width:100%;padding:14px;border-radius:16px;border:0;background:var(--accent);color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .btn:active{transform:scale(.99)}
@@ -255,13 +288,14 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
       <div class="bar"><i id="qBar" style="width:0%"></i></div>
     </div>
     <div class="card pad">
-      <div class="mushaf" id="qText"></div>
+      <div class="mushafpage"><div class="mushaf" id="qText"></div></div>
+      <div class="mushaffoot" id="qFoot"></div>
       <button class="btn" id="qDone">خلصت الصفحة ✓</button>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn ghost" id="qPrev" style="margin-top:0">الصفحة اللي فاتت</button>
+        <button class="btn ghost" id="qPlay" style="margin-top:0">▶ استمع للصفحة</button>
         <button class="btn ghost" id="qGo" style="margin-top:0">روح لصفحة</button>
+        <button class="btn ghost" id="qPrev" style="margin-top:0;display:none">السابق</button>
       </div>
-      <button class="btn ghost" id="qPlay" style="margin-top:8px">▶ استمع للصفحة</button>
     </div>
     <p class="small" style="margin-top:12px">
       نص القرآن برسم إملائي مع التشكيل من مصحف Tanzil عبر AlQuran.cloud، والتلاوة من cdn.islamic.network.
@@ -792,6 +826,13 @@ function renderQuran(){
     html += '<span class="ayah">' + v[3] + ' <span class="num">' + fmtNum(v[1]) + '</span></span> ';
   });
   box.innerHTML = html;
+  const foot = document.getElementById('qFoot');
+  if(foot) foot.innerHTML = '<button class="btn ghost" id="qPrev2" style="margin-top:0;padding:8px 12px;width:auto">‹</button>' +
+    '<span class="pnum">' + fmtNum(p) + '</span>' +
+    '<button class="btn ghost" id="qNext2" style="margin-top:0;padding:8px 12px;width:auto">›</button>';
+  const pv = document.getElementById('qPrev2'), nx = document.getElementById('qNext2');
+  if(pv) pv.onclick = () => { if(S.page > 1){ qPlaying = false; stopAudio(); S.page--; save(); renderQuran(); } };
+  if(nx) nx.onclick = () => { if(S.page < TOTAL_PAGES){ qPlaying = false; stopAudio(); S.page++; save(); renderQuran(); } };
   document.getElementById('qPage').textContent = 'صفحة ' + fmtNum(p);
   document.getElementById('qPos').textContent = 'سورة ' + NAMES[vs[0][0]] + ' · جزء ' + fmtNum(Math.ceil(p / 20));
   document.getElementById('qToday').textContent = fmtNum(S.qToday);
