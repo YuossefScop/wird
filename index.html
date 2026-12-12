@@ -2,6 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data: blob: https:; media-src 'self' file: blob: https://cdn.islamic.network; font-src 'self' file: data:; connect-src 'self' file: https://cdn.jsdelivr.net https://cdn.islamic.network;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f6b4f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2053,7 +2054,7 @@ async function tfLoad(surah, ayah){
       '<div class="tfchips">' + Object.keys(TAFSIRS).map(k =>
         '<button data-tf="' + k + '" class="' + ((S.tafsir || 'kathir') === k ? 'on' : '') + '">' + TAFSIRS[k].n + '</button>').join('') + '</div>' +
       '<div class="tfref">سورة ' + (NAMES[surah] || '') + ' · آية ' + fmtNum(ayah) + ' — ' + TAFSIRS[S.tafsir || 'kathir'].n + '</div>' +
-      (paras.length ? paras.map(t => '<p>' + t.replace(/</g, '&lt;') + '</p>').join('') : '<div class="muted">مفيش نص للآية دي في التفسير ده.</div>') +
+      (paras.length ? paras.map(t => '<p>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').join('') : '<div class="muted">مفيش نص للآية دي في التفسير ده.</div>') +
       '<div class="tfref" style="margin-top:14px">النص من التفاسير الكلاسيكية، والملفات من مجموعة tafsir_api المفتوحة برخصة MIT.</div>';
     document.querySelectorAll('#tfBody [data-tf]').forEach(b => b.onclick = () => { S.tafsir = b.dataset.tf; save(); tfLoad(tfCur.s, tfCur.a); });
   }catch(e){
