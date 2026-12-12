@@ -1042,7 +1042,7 @@ function fitMushaf(){
   let size = 34;
   m.style.fontSize = size + 'px';
   for(let k = 0; k < 60; k++){
-    if(widest() <= avail - 1 && m.scrollHeight <= availH + 1) break;
+    if(widest() <= avail - 1) break;
     size -= 0.5; m.style.fontSize = size + 'px';
   }
 }
