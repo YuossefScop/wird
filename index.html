@@ -1284,6 +1284,7 @@ function qResetIfNeeded(){
 const QP = (D.q && D.q.p) ? D.q.p : null;
 const BASMALA = (D.q && D.q.bas) ? D.q.bas : 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ';
 const qHtmlCache = new Map();
+const qFitCache = new Map();
 function qTextHtml(p){
   if(qHtmlCache.has(p)) return qHtmlCache.get(p);
   const vs = pageVerses(p);
@@ -1407,29 +1408,54 @@ function fitMushaf(){
   const lines = m.querySelectorAll('.mline .lt');
   if(!lines.length || availW <= 40) return;
   const widest = () => { let w = 0; for(const l of lines){ const x = l.scrollWidth; if(x > w) w = x; } return w; };
-  const fitWidth = cap => {
-    m.style.wordSpacing = '0px';
-    const fitsW = px => { m.style.fontSize = px + 'px'; return widest() <= availW + 1; };
-    let lo = 11, hi = cap;
-    if(hi < lo) hi = lo;
-    if(!fitsW(lo)){ m.style.fontSize = lo + 'px'; }
-    else {
-      for(let k = 0; k < 14; k++){ const mid = (lo + hi) / 2; if(fitsW(mid)) lo = mid; else hi = mid; }
-      m.style.fontSize = (Math.floor(lo * 100) / 100) + 'px';
-    }
+  const key = Math.min(S.page, TOTAL_PAGES) + '|' + Math.round(availW) + 'x' + Math.round(availH);
+  const apply = v => {
+    m.style.fontSize = v.fs + 'px';
+    m.style.wordSpacing = v.ws + 'px';
+    m.style.setProperty('--mlh', v.lh + 'px');
   };
-  const stretch = () => {
-    let best = null, bestW = -1;
-    for(const l of lines){ const x = l.scrollWidth; if(x > bestW){ bestW = x; best = l; } }
-    const nWords = best ? best.querySelectorAll('.w, .num').length : 0;
-    let ws = nWords > 1 ? (availW - bestW) / (nWords - 1) : 0;
-    const cap = parseFloat(m.style.fontSize) * 0.16;
-    if(ws > cap) ws = cap;
-    if(ws < 0) ws = 0;
-    m.style.wordSpacing = ws + 'px';
-    let guard = 0;
-    while(widest() > availW + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
-    const fs = parseFloat(m.style.fontSize) || 20;
+  const cached = qFitCache.get(key);
+  if(cached){
+    apply(cached);
+    if(widest() <= availW + 1) return;   // still valid: nothing more to measure
+  }
+
+  /* line width scales with font size, so one reference measurement replaces the search.
+     scrollWidth saturates at the box width, so measure the text itself with a range, un-wrapped */
+  const textWidth = () => {
+    const rg = document.createRange();
+    let w = 0;
+    for(const l of lines){
+      rg.selectNodeContents(l);
+      const x = rg.getBoundingClientRect().width;
+      if(x > w) w = x;
+    }
+    return w;
+  };
+  m.style.wordSpacing = '0px';
+  m.style.fontSize = '20px';
+  for(const l of lines) l.style.whiteSpace = 'nowrap';
+  const w0 = textWidth();
+  for(const l of lines) l.style.whiteSpace = '';
+  let fs = w0 > 0 ? Math.min(44, 20 * availW / w0) : 20;
+  fs = Math.max(10.4, Math.floor(fs * 100) / 100);
+  m.style.fontSize = fs + 'px';
+  let guard = 0;
+  while(widest() > availW + 1 && guard++ < 6){ fs = Math.floor(fs * 0.97 * 100) / 100; m.style.fontSize = fs + 'px'; }
+
+  /* stretch the widest line to the frame, capped so the words do not drift apart */
+  let bestW = -1, nWords = 0;
+  for(const l of lines){ const x = l.scrollWidth; if(x > bestW){ bestW = x; nWords = l.querySelectorAll('.w, .num').length; } }
+  let ws = nWords > 1 ? (availW - bestW) / (nWords - 1) : 0;
+  const capWs = fs * 0.16;
+  if(ws > capWs) ws = capWs;
+  if(ws < 0) ws = 0;
+  m.style.wordSpacing = ws + 'px';
+  guard = 0;
+  while(widest() > availW + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
+
+  /* height is linear in the line height, so solve it instead of searching */
+  const solveHeight = () => {
     let L = fs * 1.55;
     m.style.setProperty('--mlh', L + 'px');
     for(let k = 0; k < 6; k++){
@@ -1440,16 +1466,17 @@ function fitMushaf(){
       if(L < fs * 1.08) L = fs * 1.08;
       m.style.setProperty('--mlh', L + 'px');
     }
+    return L;
   };
-  let cap = 44;
-  fitWidth(cap); stretch();
-  let guard = 0;
-  while(m.getBoundingClientRect().height > availH + 2 && guard++ < 9){
-    const fs = parseFloat(m.style.fontSize) || 20;
-    if(fs <= 10.4) break;
-    cap = fs * 0.86;
-    fitWidth(cap); stretch();
+  let L = solveHeight();
+  if(m.getBoundingClientRect().height > availH + 2 && fs > 10.4){
+    fs = Math.max(10.4, Math.floor(fs * 0.9 * 100) / 100);
+    m.style.fontSize = fs + 'px';
+    if(ws > fs * 0.16) { ws = fs * 0.16; m.style.wordSpacing = ws + 'px'; }
+    L = solveHeight();
   }
+  if(qFitCache.size > 40) qFitCache.delete(qFitCache.keys().next().value);
+  qFitCache.set(key, { fs: fs, ws: ws, lh: L });
 }
 
 /* ================= MUSHAF SWIPE (page follows the finger) ================= */

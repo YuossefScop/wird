@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "3.0",
+  "versionCode": 22,
+  "versionName": "3.1",
   "apkUrl": "https://yuossefscop.github.io/wird/wird.apk",
   "sizeBytes": 59589115,
-  "note": "تمرير أنعم للمصحف، والتقويم بالعربي، والأرقام عربية."
+  "note": "المصحف بقى بيتقلب بسلاسة من غير تهنيج بين الصفحات."
 }
