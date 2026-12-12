@@ -352,6 +352,14 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
 .paper-white .mushafpage{background:#ffffff !important;border-color:#d8d2c2 !important;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6px #e6e0d0 !important}
 .paper-sepia .mushafpage{background:#f3e7cf !important;border-color:#b99a5f !important;box-shadow:inset 0 0 0 5px #f3e7cf,inset 0 0 0 6px #cdb185 !important}
 .paper-mint .mushafpage{background:#f2f7ef !important;border-color:#a9c49a !important;box-shadow:inset 0 0 0 5px #f2f7ef,inset 0 0 0 6px #c6dab9 !important}
+
+#tfBody{font-size:14px;line-height:1.95}
+#tfBody p{margin:0 0 12px}
+.tfchips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tfchips button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;
+  padding:7px 12px;font-family:inherit;font-size:12.5px;cursor:pointer}
+.tfchips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tfref{font-size:12.5px;color:var(--muted);margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -516,6 +524,10 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
         <button class="btn ghost" id="qPrev" style="margin-top:0;display:none">السابق</button>
       </div>
     </div>
+    <div class="sheetwrap" id="tfSheet"><div class="sheet" style="max-height:88vh">
+      <div class="sheet-head"><b id="tfTitle">التفسير</b><button id="tfClose">✕</button></div>
+      <div class="sheet-body" id="tfBody"></div>
+    </div></div>
     <button class="qmenu-btn" id="qMenuBtn" title="قائمة المصحف">☰</button>
     <div class="sheetwrap" id="qSheet"><div class="sheet">
       <div class="sheet-head"><b id="shTitle">المصحف</b><button id="shClose">✕</button></div>
@@ -733,7 +745,7 @@ const defState = () => ({
   city: 'الفيوم', lat: 29.3074, lon: 30.84, gps: false,
   pray: {fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true},
   qiyam: true, fast: true, fastTime: '21:00', reciter: 'alafasy', scene: true,
-  adhan: {on: true, reciter: 'azan-fakhri'}, qzoom: 1, bm: 0, bright: 100, paper: 'cream',
+  adhan: {on: true, reciter: 'azan-fakhri'}, qzoom: 1, bm: 0, bright: 100, paper: 'cream', tafsir: 'kathir',
   rem: {m: {time:'05:30', on:true}, e: {time:'17:30', on:true}, s: {time:'22:00', on:true}, q: {time:'20:00', on:true}}
 });
 let S = load();
@@ -1131,12 +1143,13 @@ function renderQuran(){
   const box = document.getElementById('qText');
   let html = '';
   if(QP){
+    let curS = (vs[0] ? vs[0][0] : 1);
     (QP[p - 1] || []).forEach(ln => {
-      if(ln.b !== undefined){ html += '<div class="surah">سورة ' + NAMES[ln.b] + '</div>'; return; }
+      if(ln.b !== undefined){ curS = ln.b; html += '<div class="surah">سورة ' + NAMES[ln.b] + '</div>'; return; }
       if(ln.m !== undefined){ html += '<div class="basmala">' + BASMALA + '</div>'; return; }
       let line = '';
       (ln.t || []).forEach(tok => {
-        if(typeof tok === 'number') line += '<span class="num">' + fmtNum(tok) + '</span> ';
+        if(typeof tok === 'number') line += '<span class="num" data-s="' + curS + '" data-a="' + tok + '">' + fmtNum(tok) + '</span> ';
         else line += '<span class="w">' + tok + '</span> ';
       });
       html += '<div class="mline"><span class="lt">' + line + '</span></div>';
@@ -1451,6 +1464,7 @@ function menuMain(){
     ['فهرس السور', '١١٤ سورة', 'index'],
     ['الأجزاء', '٣٠ جزء', 'juz'],
     ['الصفحات', '١ – ' + fmtNum(TOTAL_PAGES), 'pages'],
+    ['التفسير', 'اضغط رقم الآية', 'tf'],
     ['العلامة', bm, 'bm'],
     ['سطوع الشاشة', fmtNum(S.bright == null ? 100 : S.bright) + '٪', 'bright'],
     ['الوضع الليلي', '', 'theme'],
@@ -1464,6 +1478,7 @@ function menuMain(){
     else if(m === 'juz') panelJuz();
     else if(m === 'pages') panelPages();
     else if(m === 'bm') panelBookmark();
+    else if(m === 'tf'){ closeSheet(); const vs2 = qVersesNow(); openTafsir(vs2[0][0], vs2[0][1]); }
     else if(m === 'bright') panelBright();
     else if(m === 'paper') panelPaper();
     else if(m === 'theme'){ const t = document.getElementById('themeBtn'); if(t) t.click(); menuMain(); }
@@ -1531,6 +1546,55 @@ document.getElementById('qMenuBtn').onclick = menuMain;
 document.getElementById('shClose').onclick = closeSheet;
 document.getElementById('qSheet').onclick = e => { if(e.target.id === 'qSheet') closeSheet(); };
 setTimeout(applyBright, 300);
+
+
+/* ================= TAFSIR (classical texts, MIT dataset) ================= */
+const TAFSIRS = {
+  tabari:   {n:'الطبرى',    id:'ar-tafsir-al-tabari'},
+  qurtubi:  {n:'القرطبى',   id:'ar-tafseer-al-qurtubi'},
+  kathir:   {n:'ابن كثير',  id:'ar-tafsir-ibn-kathir'},
+  jalalayn: {n:'الجلالان',  id:'ar-tafsir-al-jalalayn'}
+};
+const TF_BASE = 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/';
+const tfCache = {};
+let tfCur = {s: 1, a: 1};
+async function tfLoad(surah, ayah){
+  const key = (S.tafsir || 'kathir') + ':' + surah;
+  const body = document.getElementById('tfBody');
+  body.innerHTML = '<div class="muted" style="padding:14px 0">بيتحمّل…</div>';
+  try{
+    if(!tfCache[key]){
+      const r = await fetch(TF_BASE + TAFSIRS[S.tafsir || 'kathir'].id + '/' + surah + '.json');
+      if(!r.ok) throw new Error('http ' + r.status);
+      tfCache[key] = await r.json();
+    }
+    const arr = tfCache[key] || [];
+    const hit = arr.filter(x => String(x.ayah) === String(ayah))[0] || arr[0];
+    const txt = hit ? String(hit.text || '') : '';
+    const paras = txt.split(/\n{2,}/).map(t => t.trim()).filter(Boolean);
+    body.innerHTML =
+      '<div class="tfchips">' + Object.keys(TAFSIRS).map(k =>
+        '<button data-tf="' + k + '" class="' + ((S.tafsir || 'kathir') === k ? 'on' : '') + '">' + TAFSIRS[k].n + '</button>').join('') + '</div>' +
+      '<div class="tfref">سورة ' + (NAMES[surah] || '') + ' · آية ' + fmtNum(ayah) + ' — ' + TAFSIRS[S.tafsir || 'kathir'].n + '</div>' +
+      (paras.length ? paras.map(t => '<p>' + t.replace(/</g, '&lt;') + '</p>').join('') : '<div class="muted">مفيش نص للآية دي في التفسير ده.</div>') +
+      '<div class="tfref" style="margin-top:14px">النص من التفاسير الكلاسيكية، والملفات من مجموعة tafsir_api المفتوحة برخصة MIT.</div>';
+    document.querySelectorAll('#tfBody [data-tf]').forEach(b => b.onclick = () => { S.tafsir = b.dataset.tf; save(); tfLoad(tfCur.s, tfCur.a); });
+  }catch(e){
+    body.innerHTML = '<div class="muted" style="padding:14px 0;line-height:1.8">التفسير محتاج إنترنت ومقدرتش أحمّله دلوقتي. جرّب تاني.</div>';
+  }
+}
+function openTafsir(surah, ayah){
+  tfCur = {s: +surah, a: +ayah};
+  document.getElementById('qSheet').classList.remove('on');
+  document.getElementById('tfSheet').classList.add('on');
+  tfLoad(tfCur.s, tfCur.a);
+}
+document.getElementById('tfClose').onclick = () => document.getElementById('tfSheet').classList.remove('on');
+document.getElementById('tfSheet').onclick = e => { if(e.target.id === 'tfSheet') e.currentTarget.classList.remove('on'); };
+document.getElementById('qText').addEventListener('click', e => {
+  const el = e.target.closest ? e.target.closest('.num[data-a]') : null;
+  if(el) openTafsir(el.dataset.s, el.dataset.a);
+});
 
 /* ================= TASBIH ================= */
 const DHIKR = ['سُبْحَانَ اللَّه','الْحَمْدُ لِلَّه','اللَّهُ أَكْبَر','لَا إِلَهَ إِلَّا اللَّه','أَسْتَغْفِرُ اللَّه','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّه','اللَّهُمَّ صَلِّ عَلَى مُحَمَّد'];
