@@ -2384,6 +2384,11 @@ function backupExport(){
   const anchor = document.getElementById('bakRow');
   const txt = JSON.stringify(backupObj(), null, 2);
   const name = 'wird-backup-' + todayStr() + '.json';
+  if(inApp() && typeof bridge.saveBackup === 'function'){
+    try{
+      if(bridge.saveBackup(name, txt)){ inlineNote(anchor, 'الملف اتحفظ في مجلد التنزيلات باسم ' + name); return; }
+    }catch(e){}
+  }
   try{
     const blob = new Blob([txt], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
@@ -2410,6 +2415,16 @@ function backupImport(text){
   save(); renderSettings(); renderHome();
   return 'اترجعت النسخة الاحتياطية.';
 }
+
+/* downloads inside the app: hand the link to the phone's DownloadManager */
+document.addEventListener('click', e => {
+  const a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+  if(!a || !inApp()) return;
+  if(typeof bridge.downloadFile !== 'function') return;
+  e.preventDefault();
+  const name = a.getAttribute('download') || '';
+  try{ bridge.downloadFile(a.href, name); }catch(err){}
+}, true);
 document.getElementById('bakExport').onclick = backupExport;
 document.getElementById('bakImport').onclick = () => document.getElementById('bakFile').click();
 document.getElementById('bakFile').onchange = e => {
