@@ -1036,23 +1036,20 @@ function fitMushaf(){
   const cs = getComputedStyle(page);
   const avail = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const lines = m.querySelectorAll('.mline .lt');
-  if(!lines.length || !avail) return;
-  const widest = () => { let w = 0; for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; } return w; };
-  const availH = Math.max(220, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-  let size = 34;
-  m.style.fontSize = size + 'px';
-  for(let k = 0; k < 60; k++){
-    if(widest() <= avail - 1) break;
-    size -= 0.5; m.style.fontSize = size + 'px';
-  }
-  const wNow = widest();
-  if(wNow > 0 && wNow < avail * 0.96){
-    size = Math.min(32, size * (avail - 2) / wNow);
-    m.style.fontSize = size.toFixed(1) + 'px';
-    for(let k = 0; k < 14; k++){
-      if(widest() <= avail - 1) break;
-      size -= 0.3; m.style.fontSize = size.toFixed(1) + 'px';
-    }
+  if(!lines.length || avail <= 40) return;
+  const measure = px => {
+    m.style.fontSize = px + 'px';
+    let w = 0;
+    for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; }
+    return w;
+  };
+  const base = measure(20);
+  if(!base) return;
+  let size = 20 * avail / base;
+  size = Math.max(12, Math.min(34, size));
+  for(let k = 0; k < 8; k++){
+    if(measure(size) <= avail - 1) break;
+    size -= 0.5;
   }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
