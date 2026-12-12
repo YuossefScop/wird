@@ -115,11 +115,12 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 #v-q .mushaf{color:#2b2318 !important}
 #v-q .mushaf .surah{background:#f3ead2 !important;border:1px solid #ddc98d !important;color:#7d5f1f !important}
 #v-q .mushaf .basmala{color:#6b5a35 !important}
-#v-q .mushaf .num{border:0 !important;color:#7a5a1e !important;background:transparent !important;
-  box-shadow:none !important;border-radius:0 !important;
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23c8a656' stroke-width='1.5'%3E%3Ccircle cx='20' cy='20' r='13.4'/%3E%3Ccircle cx='20' cy='20' r='15.4' stroke-width='.8'/%3E%3Crect x='9.9' y='9.9' width='20.2' height='20.2' rx='2'/%3E%3Crect x='9.9' y='9.9' width='20.2' height='20.2' rx='2' transform='rotate(45 20 20)'/%3E%3C/g%3E%3C/svg%3E") !important;
-  background-repeat:no-repeat !important;background-position:center !important;background-size:100% 100% !important;
-  min-width:1.9em;height:1.9em;font-size:.44em}
+#v-q .mushaf .num{border:0 !important;color:#6d4f16 !important;background:transparent !important;
+  box-shadow:none !important;border-radius:0 !important;font-size:.46em;
+  display:inline-grid;place-items:center;width:2.5em;height:2.5em;margin:0 .1em;
+  vertical-align:middle;line-height:1;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%3E%3Cg%20fill%3D%27%23fdf6e2%27%20stroke%3D%27%23c8a656%27%20stroke-width%3D%271.1%27%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%280%2020%2020%29%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%2845%2020%2020%29%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%2890%2020%2020%29%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%28135%2020%2020%29%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%28180%2020%2020%29%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%28225%2020%2020%29%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%28270%2020%2020%29%27%2F%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%279.6%27%20rx%3D%274.4%27%20ry%3D%277.4%27%20transform%3D%27rotate%28315%2020%2020%29%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%2710.6%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%278.7%27%20fill%3D%27none%27%20stroke%3D%27%23ddc98d%27%20stroke-width%3D%27.7%27%2F%3E%3C%2Fsvg%3E") !important;
+  background-repeat:no-repeat !important;background-position:center !important;background-size:100% 100% !important}
 #v-q .mushafpage::before,#v-q .mushafpage::after{display:none}
 #v-q .mushafpage .corner{position:absolute;width:26px;height:26px;border:3px solid #c8a656;border-radius:4px;pointer-events:none}
 #v-q .mushafpage .c1{top:6px;right:6px;border-left:0;border-bottom:0}
@@ -140,7 +141,13 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 #v-q .mushaffoot{display:none}
 #v-q .card.pad > div[style*="display:flex"]{display:none}
 #v-q .qhead{display:none}
-#v-q .mushafpage{height:calc(100vh - 132px)}
+body:has(#v-q.on) header{display:none}
+body:has(#v-q.on) main.wrap{padding-top:0 !important;margin-top:0 !important}
+#v-q .mushafpage{height:calc(100vh - 78px);margin-top:0 !important;border-radius:0 !important}
+#v-q .mushaf .mline{white-space:nowrap}
+#v-q .mushaf .mline .lt{display:block;width:100%;text-align:right}
+#v-q .mushaf .mline .w{white-space:nowrap}
+
 body:has(#v-q.on) .credit{display:none}
 body:has(#v-q.on){overflow:hidden}
 #v-q .mushaf .mline{line-height:1.62}
@@ -293,6 +300,29 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
 .stat2 span{font-size:11px;color:var(--muted)}
 .countdown{text-align:center;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .countdown b{color:var(--accent);font-size:18px}
+
+/* ===== listening section ===== */
+.lplayer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:31;display:none;
+  align-items:center;gap:6px;padding:7px 10px;background:var(--surface);border-top:1px solid var(--line);
+  box-shadow:0 -8px 22px rgba(0,0,0,.14)}
+.lplayer.on{display:flex}
+.lplayer .lp-t{flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lplayer button{border:0;background:var(--surface2);color:var(--text);border-radius:12px;min-width:38px;height:36px;
+  font-family:inherit;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.lplayer button.main{background:var(--accent);color:#fff;min-width:44px}
+.lplayer button.star{background:transparent;font-size:18px;min-width:34px}
+.lrow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lrow .n{width:34px;height:34px;border-radius:11px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none}
+.lrow .nm{flex:1;font-size:14px;font-weight:600}
+.lrow button{border:0;background:transparent;color:var(--accent);font-size:17px;cursor:pointer;padding:6px}
+.ltabs{display:flex;gap:8px;margin-bottom:10px}
+.ltabs .chip{flex:1}
+#v-l .lsearch{width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--text);
+  border-radius:12px;padding:10px 12px;font-family:inherit;font-size:13.5px;margin-bottom:10px}
+.sres{padding:9px 4px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.6;cursor:pointer}
+.sres b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -591,7 +621,44 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
     <div class="rule"></div>
     <div class="name">YuossefScop</div>
   </div>
+
+  <!-- ===== LISTENING ===== -->
+  <section class="view" id="v-l">
+    <div class="qhead">
+      <div><h2 style="margin:0">التلاوات</h2><div class="muted" id="lSub">تلاوات</div></div>
+      <div class="pill" id="lRecName">—</div>
+    </div>
+    <div class="card pad" id="lPaneQ">
+      <input class="lsearch" id="lSearch" placeholder="دوّر على سورة بالاسم…">
+      <div id="lList"></div>
+    </div>
+  </section>
+
+  <!-- ===== FAVOURITES ===== -->
+  <section class="view" id="v-fav">
+    <div class="qhead"><div><h2 style="margin:0">المفضلة</h2><div class="muted" id="favSub">—</div></div></div>
+    <div class="card pad" id="favList"></div>
+  </section>
+
+  <!-- ===== SEARCH ===== -->
+  <section class="view" id="v-sr">
+    <div class="qhead"><div><h2 style="margin:0">البحث</h2><div class="muted">سور وأذكار</div></div></div>
+    <div class="card pad">
+      <input class="lsearch" id="srInput" placeholder="اكتب اسم سورة أو كلمة من ذكر…">
+      <div id="srOut"></div>
+    </div>
+  </section>
+
 </main>
+
+
+<div class="lplayer" id="lPlayer">
+  <button class="star" id="lpStar" title="مفضلة">☆</button>
+  <button id="lpPrev" title="السابق">⏮</button>
+  <button class="main" id="lpPlay" title="تشغيل">▶</button>
+  <button id="lpNext" title="التالي">⏭</button>
+  <div class="lp-t" id="lpTitle">—</div>
+</div>
 
 <nav class="tabs">
   <button class="tab on" data-tab="h"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
@@ -699,7 +766,7 @@ const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآ
 
 /* ---------- tabs ---------- */
 function showTab(name){
-  const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s'};
+  const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s', l:'v-l', fav:'v-fav', sr:'v-sr'};
   const hl = ['h','az','q','f','s'].indexOf(name) >= 0 ? name : 'h';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === hl));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
@@ -710,6 +777,9 @@ function showTab(name){
   if(name === 't') renderTasbih();
   if(name === 'p') renderPrayers();
   if(name === 's') renderSettings();
+  if(name === 'l') renderListen();
+  if(name === 'fav') renderFav();
+  if(name === 'sr') renderSearch();
   window.scrollTo({top:0, behavior:'instant'});
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1017,7 +1087,7 @@ function renderQuran(){
       let line = '';
       (ln.t || []).forEach(tok => {
         if(typeof tok === 'number') line += '<span class="num">' + fmtNum(tok) + '</span> ';
-        else line += tok + ' ';
+        else line += '<span class="w">' + tok + '</span> ';
       });
       html += '<div class="mline"><span class="lt">' + line + '</span></div>';
     });
@@ -1069,25 +1139,35 @@ function fitMushaf(){
   m.style.zoom = 1; m.style.transform = '';
   const cs = getComputedStyle(page);
   const avail = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = Math.max(160, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
   const lines = m.querySelectorAll('.mline .lt');
   if(!lines.length || avail <= 40) return;
-  const measure = px => {
+  m.style.wordSpacing = '0px';
+  const widest = () => { let w = 0; for(const l of lines){ const x = l.scrollWidth; if(x > w) w = x; } return w; };
+  const fits = px => {
     m.style.fontSize = px + 'px';
-    let w = 0;
-    for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; }
-    return w;
+    if(widest() > avail + 1) return false;
+    return m.getBoundingClientRect().height <= availH + 1;
   };
-  const availH = Math.max(160, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-  const base = measure(20);
-  if(!base) return;
-  let size = 20 * avail / base;
-  const byH = availH / (lines.length * 1.62);
-  if(byH < size) size = byH;
-  size = Math.max(13, Math.min(34, size));
-  for(let k = 0; k < 8; k++){
-    if(measure(size) <= avail - 1) break;
-    size -= 0.5;
+  let lo = 11, hi = 40;
+  if(!fits(lo)){ m.style.fontSize = lo + 'px'; return; }
+  for(let k = 0; k < 12; k++){
+    const mid = (lo + hi) / 2;
+    if(fits(mid)) lo = mid; else hi = mid;
   }
+  lo = Math.floor(lo * 100) / 100;
+  m.style.fontSize = lo + 'px';
+  // one uniform gap for every line: sized so the widest line reaches the margin, capped so it never looks stretched
+  let best = null, bestW = -1;
+  for(const l of lines){ const x = l.scrollWidth; if(x > bestW){ bestW = x; best = l; } }
+  const nWords = best ? best.querySelectorAll('.w, .num').length : 0;
+  let ws = nWords > 1 ? (avail - bestW) / (nWords - 1) : 0;
+  const cap = lo * 0.16;
+  if(ws > cap) ws = cap;
+  if(ws < 0) ws = 0;
+  m.style.wordSpacing = ws + 'px';
+  let guard = 0;
+  while(widest() > avail + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ fitMushaf(); }catch(e){} });
@@ -1130,6 +1210,125 @@ document.getElementById('qPlay').onclick = () => {
   qPlaying = true; qIdx = 0; playNextAyah();
 };
 
+
+/* ================= LISTENING (one section: recitations, later radio + ibtihalat) ================= */
+let LQ = {surahs: [], s: 0, list: [], i: 0, playing: false};
+function favArr(){ if(!Array.isArray(S.fav)) S.fav = []; return S.fav; }
+function isFav(n){ return favArr().indexOf(n) >= 0; }
+function toggleFav(n){
+  const a = favArr(), k = a.indexOf(n);
+  if(k >= 0) a.splice(k, 1); else a.push(n);
+  save(); renderListen(); renderFav(); lPaint();
+}
+function lItems(n){ return V.filter(v => v[0] === n); }
+function lReciter(){ return RECITERS[S.reciter] || RECITERS.alafasy; }
+function lTitle(){
+  const n = LQ.surahs[LQ.s];
+  return n ? ('سورة ' + NAMES[n] + ' · ' + lReciter().name) : 'اختار سورة من القايمة';
+}
+function lPaint(){
+  const bar = document.getElementById('lPlayer');
+  if(!bar) return;
+  bar.classList.toggle('on', LQ.surahs.length > 0);
+  const t = document.getElementById('lpTitle'); if(t) t.textContent = lTitle();
+  const pb = document.getElementById('lpPlay'); if(pb) pb.textContent = LQ.playing ? '⏸' : '▶';
+  const st = document.getElementById('lpStar');
+  if(st){ const n = LQ.surahs[LQ.s]; st.textContent = (n && isFav(n)) ? '★' : '☆'; }
+}
+function lStop(){ LQ.playing = false; stopAudio(); lPaint(); }
+function lAyah(){
+  const v = LQ.list[LQ.i];
+  if(!v){ LQ.playing = false; lPaint(); return; }
+  const r = lReciter();
+  const url = 'https://cdn.islamic.network/quran/audio/' + r.bitrate + '/' + r.id + '/' + v[4] + '.mp3';
+  stopAudio();
+  audioEl = new Audio(url);
+  audioEl.onended = () => {
+    if(LQ.i < LQ.list.length - 1){ LQ.i++; lAyah(); }
+    else { LQ.playing = false; audioKey = null; lPaint(); }
+  };
+  audioEl.onerror = () => { LQ.playing = false; lPaint(); };
+  const pr = audioEl.play();
+  if(pr && pr.catch) pr.catch(() => { LQ.playing = false; lPaint(); });
+  audioKey = 'listen'; LQ.playing = true; lPaint();
+}
+function lStart(){
+  LQ.list = lItems(LQ.surahs[LQ.s] || 1); LQ.i = 0; lAyah();
+}
+function lPlaySurah(n){
+  LQ.surahs = []; for(let i = 1; i <= 114; i++) LQ.surahs.push(i);
+  LQ.s = n - 1; lStart();
+}
+function lToggle(){
+  if(LQ.playing) return lStop();
+  if(!LQ.surahs.length) return lPlaySurah(1);
+  lAyah();
+}
+function lNext(){ if(LQ.s < LQ.surahs.length - 1){ LQ.s++; if(LQ.playing) lStart(); else { LQ.list = lItems(LQ.surahs[LQ.s]); LQ.i = 0; lPaint(); } } }
+function lPrev(){ if(LQ.s > 0){ LQ.s--; if(LQ.playing) lStart(); else { LQ.list = lItems(LQ.surahs[LQ.s]); LQ.i = 0; lPaint(); } } }
+function renderListen(){
+  const sub = document.getElementById('lSub'), rn = document.getElementById('lRecName');
+  if(rn) rn.textContent = lReciter().name;
+  if(sub) sub.textContent = 'تلاوات كاملة بصوت القارئ اللي تختاره';
+  const box = document.getElementById('lList');
+  if(box){
+    const q = (document.getElementById('lSearch') || {}).value || '';
+    const rows = [];
+    for(let n = 1; n <= 114; n++){
+      const nm = NAMES[n] || '';
+      if(q && nm.indexOf(q) < 0 && String(n).indexOf(q) < 0) continue;
+      rows.push('<div class="lrow"><div class="n">' + n + '</div><div class="nm">' + nm + '</div>' +
+        '<button data-star="' + n + '">' + (isFav(n) ? '★' : '☆') + '</button>' +
+        '<button data-play="' + n + '">▶</button></div>');
+    }
+    box.innerHTML = rows.join('') || '<div class="muted" style="padding:10px">مفيش نتيجة</div>';
+    box.querySelectorAll('[data-play]').forEach(b => b.onclick = () => lPlaySurah(+b.dataset.play));
+    box.querySelectorAll('[data-star]').forEach(b => b.onclick = () => toggleFav(+b.dataset.star));
+  }
+  lPaint();
+}
+function renderFav(){
+  const box = document.getElementById('favList'), sub = document.getElementById('favSub');
+  if(!box) return;
+  const a = favArr().slice().sort((x, y) => x - y);
+  if(sub) sub.textContent = a.length ? a.length + ' سورة' : '';
+  box.innerHTML = a.length ? a.map(n => '<div class="lrow"><div class="n">' + n + '</div><div class="nm">' +
+    (NAMES[n] || '') + '</div><button data-play="' + n + '">▶</button>' +
+    '<button data-star="' + n + '">★</button></div>').join('')
+    : '<div class="muted" style="padding:10px;line-height:1.7">لسه مفيش حاجة في المفضلة. دوس النجمة جنب أي سورة في قسم الاستماع وهتلاقيها هنا.</div>';
+  box.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { lPlaySurah(+b.dataset.play); showTab('l'); });
+  box.querySelectorAll('[data-star]').forEach(b => b.onclick = () => toggleFav(+b.dataset.star));
+}
+function renderSearch(){
+  const inp = document.getElementById('srInput'), out = document.getElementById('srOut');
+  if(!inp || !out) return;
+  const run = () => {
+    const q = inp.value.trim();
+    if(!q){ out.innerHTML = '<div class="muted" style="padding:8px">اكتب حاجة فوق.</div>'; return; }
+    let html = '';
+    const hits = [];
+    for(let n = 1; n <= 114; n++) if((NAMES[n] || '').indexOf(q) >= 0) hits.push(n);
+    if(hits.length) html += '<div class="dref">سور</div>' + hits.slice(0, 20).map(n =>
+      '<div class="sres" data-surah="' + n + '"><b>' + NAMES[n] + '</b> · سورة ' + n + '</div>').join('');
+    const az = [];
+    Object.keys(SEC).forEach(k => (SEC[k].items || []).forEach((it, i) => {
+      if((it.t || '').indexOf(q) >= 0) az.push({k, i, sec: SEC[k].title});
+    }));
+    if(az.length) html += '<div class="dref" style="margin-top:10px">أذكار</div>' + az.slice(0, 20).map(a =>
+      '<div class="sres" data-az="' + a.k + '">' + a.sec + '</div>').join('');
+    out.innerHTML = html || '<div class="muted" style="padding:8px">مفيش نتيجة.</div>';
+    out.querySelectorAll('[data-surah]').forEach(e => e.onclick = () => { lPlaySurah(+e.dataset.surah); showTab('l'); });
+    out.querySelectorAll('[data-az]').forEach(e => e.onclick = () => { showTab('az'); openSection(e.dataset.az); });
+  };
+  inp.oninput = run;
+  if(!inp.dataset.wired){ inp.dataset.wired = '1'; run(); }
+}
+document.getElementById('lpPlay').onclick = lToggle;
+document.getElementById('lpNext').onclick = lNext;
+document.getElementById('lpPrev').onclick = lPrev;
+document.getElementById('lpStar').onclick = () => { const n = LQ.surahs[LQ.s]; if(n) toggleFav(n); };
+document.getElementById('lSearch').oninput = renderListen;
+
 /* ================= TASBIH ================= */
 const DHIKR = ['سُبْحَانَ اللَّه','الْحَمْدُ لِلَّه','اللَّهُ أَكْبَر','لَا إِلَهَ إِلَّا اللَّه','أَسْتَغْفِرُ اللَّه','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّه','اللَّهُمَّ صَلِّ عَلَى مُحَمَّد'];
 function renderTasbih(){
@@ -1166,6 +1365,9 @@ const TILES = [
   {l:'الصيام والتقويم', i:'🗓️', bg:'#e3f5f6', go:()=>showTab('f')},
   {l:'المسبحة', i:'📿', bg:'#ffe9ee', go:()=>showTab('t')},
   {l:'مواقيت الصلاة', i:'🕌', bg:'#e8f6ec', go:()=>showTab('p')},
+  {l:'التلاوات', i:'🎧', bg:'#e4f1ff', go:()=>showTab('l')},
+  {l:'المفضلة', i:'⭐', bg:'#fff0d9', go:()=>showTab('fav')},
+  {l:'البحث', i:'🔍', bg:'#eaf3e6', go:()=>showTab('sr')},
   {l:'الإعدادات', i:'⚙️', bg:'#f1ecdd', go:()=>showTab('s')}
 ];
 function dayLog(key, create){
