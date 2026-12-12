@@ -1007,12 +1007,19 @@ function fitMushaf(){
   m.style.fontSize = size + 'px';
   const lines = m.querySelectorAll('.mline .lt');
   if(!lines.length || !avail) return;
+  const widest = () => { let w = 0; for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; } return w; };
   for(let k = 0; k < 24; k++){
-    let over = false;
-    for(const l of lines){ if(l.getBoundingClientRect().width > avail - 1){ over = true; break; } }
-    if(!over) break;
-    size -= 0.5;
-    m.style.fontSize = size + 'px';
+    if(widest() <= avail - 1) break;
+    size -= 0.5; m.style.fontSize = size + 'px';
+  }
+  const w = widest();
+  if(w > 0 && w < avail * 0.97){
+    size = Math.min(27, size * (avail - 2) / w);
+    m.style.fontSize = size.toFixed(1) + 'px';
+    for(let k = 0; k < 12; k++){
+      if(widest() <= avail - 1) break;
+      size -= 0.3; m.style.fontSize = size.toFixed(1) + 'px';
+    }
   }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
