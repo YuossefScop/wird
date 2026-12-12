@@ -677,6 +677,14 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
         التطبيق شغال أوفلاين للنصوص والأذكار والصوت المحمّل معه؛ تلاوة القرآن بتتحمّل من الإنترنت وقت السماع.
         مفيش أي بيانات شخصية بتطلع من تليفونك.
       </p>
+      <div class="row" id="bakRow">
+        <div><div class="lab">نسخة احتياطية</div><div class="hint">ملف صغير فيه المفضلة والعلامة وآخر صفحة وعدّاد الصلوات وسجل الصيام والقراء والمؤذن</div></div>
+        <div style="display:flex;gap:8px;flex:0 0 auto">
+          <button class="chip small" id="bakExport">تصدير</button>
+          <button class="chip small" id="bakImport">استيراد</button>
+        </div>
+      </div>
+      <input type="file" id="bakFile" accept="application/json,.json" style="display:none">
       <button class="btn ghost" id="resetAll">مسح كل التقدم</button>
     </div>
   </section>
@@ -2362,6 +2370,56 @@ function renderSettings(){
 }
 document.getElementById('wirdSize').onchange = e => { S.wird = +e.target.value; save(); renderSettings(); };
 document.getElementById('themeSel').onchange = e => { S.theme = e.target.value; save(); applyTheme(); };
+
+/* ================= BACKUP (plain JSON file, no account, no server) ================= */
+function backupObj(){
+  return {
+    app: 'wird', v: 1, at: new Date().toISOString(),
+    fav: S.fav || [], bm: S.bm || 0, page: S.page || 1,
+    log: S.log || {}, reciter: S.reciter || '', adhan: (S.adhan && S.adhan.reciter) || '',
+    city: S.city || ''
+  };
+}
+function backupExport(){
+  const anchor = document.getElementById('bakRow');
+  const txt = JSON.stringify(backupObj(), null, 2);
+  const name = 'wird-backup-' + todayStr() + '.json';
+  try{
+    const blob = new Blob([txt], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try{ URL.revokeObjectURL(url); a.remove(); }catch(e){} }, 1500);
+    inlineNote(anchor, 'الملف اتحفظ على جهازك باسم ' + name);
+  }catch(e){
+    inlineNote(anchor, 'مقدرتش أحفظ الملف على الجهاز ده.');
+  }
+}
+function backupImport(text){
+  let o = null;
+  try{ o = JSON.parse(text); }catch(e){ return 'الملف مش مقروء.'; }
+  if(!o || o.app !== 'wird') return 'ده مش ملف نسخة احتياطية من وِرد.';
+  if(o.fav !== undefined) S.fav = o.fav;
+  if(o.bm !== undefined) S.bm = o.bm;
+  if(o.page !== undefined) S.page = o.page;
+  if(o.log !== undefined) S.log = o.log;
+  if(o.reciter) S.reciter = o.reciter;
+  if(o.adhan && S.adhan) S.adhan.reciter = o.adhan;
+  if(o.city) S.city = o.city;
+  save(); renderSettings(); renderHome();
+  return 'اترجعت النسخة الاحتياطية.';
+}
+document.getElementById('bakExport').onclick = backupExport;
+document.getElementById('bakImport').onclick = () => document.getElementById('bakFile').click();
+document.getElementById('bakFile').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => inlineNote(document.getElementById('bakRow'), backupImport(String(r.result)));
+  r.readAsText(f);
+};
+
 let resetArmed = 0;
 document.getElementById('resetAll').onclick = (ev) => {
   const btn = ev.currentTarget;
