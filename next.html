@@ -115,8 +115,11 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 #v-q .mushaf{color:#2b2318 !important}
 #v-q .mushaf .surah{background:#f3ead2 !important;border:1px solid #ddc98d !important;color:#7d5f1f !important}
 #v-q .mushaf .basmala{color:#6b5a35 !important}
-#v-q .mushaf .num{border:1.5px solid #c8a656 !important;color:#8a6a2a !important;background:#fdf6e2 !important;
-  box-shadow:0 0 0 2px #fbf7ea,0 0 0 3px #e0cb95}
+#v-q .mushaf .num{border:0 !important;color:#7a5a1e !important;background:transparent !important;
+  box-shadow:none !important;border-radius:0 !important;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23c8a656' stroke-width='1.5'%3E%3Ccircle cx='20' cy='20' r='13.4'/%3E%3Ccircle cx='20' cy='20' r='15.4' stroke-width='.8'/%3E%3Crect x='9.9' y='9.9' width='20.2' height='20.2' rx='2'/%3E%3Crect x='9.9' y='9.9' width='20.2' height='20.2' rx='2' transform='rotate(45 20 20)'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat !important;background-position:center !important;background-size:100% 100% !important;
+  min-width:1.9em;height:1.9em;font-size:.44em}
 #v-q .mushafpage::before,#v-q .mushafpage::after{display:none}
 #v-q .mushafpage .corner{position:absolute;width:26px;height:26px;border:3px solid #c8a656;border-radius:4px;pointer-events:none}
 #v-q .mushafpage .c1{top:6px;right:6px;border-left:0;border-bottom:0}
@@ -136,7 +139,8 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 #v-q p.small{display:none}
 #v-q .mushaffoot{display:none}
 #v-q .card.pad > div[style*="display:flex"]{display:none}
-#v-q .mushafpage{height:calc(100vh - 148px)}
+#v-q .qhead{display:none}
+#v-q .mushafpage{height:calc(100vh - 132px)}
 body:has(#v-q.on) .credit{display:none}
 body:has(#v-q.on){overflow:hidden}
 #v-q .mushaf .mline{line-height:1.62}
