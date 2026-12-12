@@ -763,6 +763,8 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
   <button id="lpPrev" title="السابق">⏮</button>
   <button class="main" id="lpPlay" title="تشغيل">▶</button>
   <button id="lpNext" title="التالي">⏭</button>
+  <button id="lpSleep" title="مؤقت النوم">⏱</button>
+  <button id="lpRepeat" title="تكرار">🔁</button>
   <div class="lp-t" id="lpTitle">—</div>
 </div>
 
@@ -1551,8 +1553,14 @@ function lAyah(){
   stopAudio();
   audioEl = new Audio(url);
   audioEl.onended = () => {
+    if(repeat.target === 'ayah' && repeatEnded()) return;
     if(LQ.i < LQ.list.length - 1){ LQ.i++; lAyah(); }
-    else { LQ.playing = false; audioKey = null; lPaint(); }
+    else {
+      if(repeat.target !== 'ayah' && repeatEnded()) return;
+      LQ.playing = false; audioKey = null;
+      if(sleepMode === 'surah') sleepMode = null;
+      lPaint(); sleepBadge();
+    }
   };
   audioEl.onerror = () => {
     LQ.playing = false; lPaint();
@@ -1649,6 +1657,106 @@ document.getElementById('lpPlay').onclick = lToggle;
 document.getElementById('lpNext').onclick = lNext;
 document.getElementById('lpPrev').onclick = lPrev;
 document.getElementById('lpStar').onclick = () => { const n = LQ.surahs[LQ.s]; if(n) toggleFav(n); };
+/* ================= SLEEP TIMER + REPEAT (player) ================= */
+let sleepTimer = null, sleepEndsAt = 0, sleepMode = null;
+function sleepStatus(){
+  if(!sleepMode) return 'مفيش مؤقت شغال.';
+  if(sleepMode === 'surah') return 'التشغيل هيقف في آخر السورة.';
+  const left = Math.max(1, Math.ceil((sleepEndsAt - Date.now()) / 60000));
+  return 'فاضل ' + left + ' دقيقة والتشغيل يقف لوحده.';
+}
+function sleepBadge(){
+  const b = document.getElementById('lpSleep');
+  if(!b) return;
+  if(sleepMode === 'timer') b.textContent = Math.max(1, Math.ceil((sleepEndsAt - Date.now()) / 60000)) + '';
+  else b.textContent = sleepMode === 'surah' ? '⏱•' : '⏱';
+}
+function sleepFire(){
+  if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer = null; }
+  sleepMode = null; sleepEndsAt = 0;
+  stopAudio(); LQ.playing = false; lPaint(); sleepBadge();
+  const t = document.getElementById('lSub');
+  if(t) t.textContent = 'وقف التشغيل لمؤقت النوم.';
+}
+function setSleepMs(ms){
+  if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer = null; }
+  if(ms > 0){ sleepMode = 'timer'; sleepEndsAt = Date.now() + ms; sleepTimer = setTimeout(sleepFire, ms); }
+  sleepBadge();
+}
+function setSleep(v){
+  if(v === 'off'){ setSleepMs(0); sleepMode = null; sleepEndsAt = 0; sleepBadge(); return; }
+  if(v === 'surah'){ setSleepMs(0); sleepMode = 'surah'; sleepBadge(); return; }
+  setSleepMs((parseInt(v, 10) || 15) * 60000);
+}
+function openSleepSheet(){
+  const opts = [[15,'١٥ دقيقة'],[30,'٣٠ دقيقة'],[45,'٤٥ دقيقة'],[60,'٦٠ دقيقة']];
+  let html = '<div class="muted" style="margin:2px 0 10px;font-size:12.5px;line-height:1.7">التشغيل يقف لوحده بعد المدة اللي تختارها.</div>';
+  html += '<div class="tfchips">' + opts.map(o => '<button data-sleep="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
+  html += '<div class="tfchips" style="margin-top:10px"><button data-sleep="surah">آخر السورة</button><button data-sleep="off">إلغاء المؤقت</button></div>';
+  html += '<div class="muted" id="sleepNow" style="margin-top:12px;font-size:12.5px">' + sleepStatus() + '</div>';
+  html += '<button class="btn" id="sleepClose" style="margin-top:14px">تم</button>';
+  sheetShow('مؤقت النوم', html);
+  document.querySelectorAll('#shBody [data-sleep]').forEach(b => b.onclick = () => {
+    setSleep(b.dataset.sleep);
+    const n = document.getElementById('sleepNow'); if(n) n.textContent = sleepStatus();
+  });
+  const c = document.getElementById('sleepClose'); if(c) c.onclick = closeSheet;
+}
+let repeat = {mode:'off', target:'ayah', done:0};
+function repeatBadge(){
+  const b = document.getElementById('lpRepeat');
+  if(!b) return;
+  b.textContent = repeat.mode === 'off' ? '🔁' : (repeat.mode === 'loop' ? '🔁∞' : '🔁' + repeat.mode);
+}
+function repeatTargetList(t){
+  if(t === 'page'){ LQ.list = pageVerses(Math.min(S.page, TOTAL_PAGES)); LQ.i = 0; }
+  else if(t === 'surah'){ LQ.list = lItems(LQ.surahs[LQ.s] || 1); LQ.i = 0; }
+  lPaint();
+}
+function repeatEnded(){
+  if(repeat.mode === 'off') return false;
+  const times = repeat.mode === 'loop' ? Infinity : (parseInt(repeat.mode, 10) || 1);
+  repeat.done++;
+  if(repeat.done < times){
+    if(repeat.target === 'ayah'){ lAyah(); }
+    else { LQ.i = 0; lAyah(); }
+    return true;
+  }
+  repeat.done = 0;
+  return false;
+}
+function repeatStatus(){
+  if(repeat.mode === 'off') return 'التكرار مقفول.';
+  const tn = {ayah:'الآية', page:'الصفحة', surah:'السورة'}[repeat.target];
+  const mn = repeat.mode === 'loop' ? 'على طول' : (repeat.mode + ' مرة');
+  return 'بيكرر ' + tn + ' ' + mn + '.';
+}
+function openRepeatSheet(){
+  const targets = [['ayah','الآية'],['page','الصفحة'],['surah','السورة']];
+  const modes = [['1','مرة'],['3','٣ مرات'],['5','٥ مرات'],['loop','تكرار مستمر'],['off','إيقاف التكرار']];
+  let html = '<div class="muted" style="margin:2px 0 10px;font-size:12.5px;line-height:1.7">تختار إيه يتكرر، وكام مرة.</div>';
+  html += '<div class="tfchips">' + targets.map(t => '<button data-rt="' + t[0] + '" class="' + (repeat.target === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>';
+  html += '<div class="tfchips" style="margin-top:10px">' + modes.map(m => '<button data-rm="' + m[0] + '" class="' + (repeat.mode === m[0] ? 'on' : '') + '">' + m[1] + '</button>').join('') + '</div>';
+  html += '<div class="muted" id="repNow" style="margin-top:12px;font-size:12.5px">' + repeatStatus() + '</div>';
+  html += '<button class="btn" id="repClose" style="margin-top:14px">تم</button>';
+  sheetShow('تكرار', html);
+  document.querySelectorAll('#shBody [data-rt]').forEach(b => b.onclick = () => {
+    repeat.target = b.dataset.rt; repeat.done = 0;
+    if(LQ.playing) repeatTargetList(repeat.target);
+    openRepeatSheet();
+  });
+  document.querySelectorAll('#shBody [data-rm]').forEach(b => b.onclick = () => {
+    repeat.mode = b.dataset.rm; repeat.done = 0;
+    if(repeat.mode !== 'off' && LQ.playing) repeatTargetList(repeat.target);
+    repeatBadge(); openRepeatSheet();
+  });
+  const c = document.getElementById('repClose'); if(c) c.onclick = closeSheet;
+}
+document.getElementById('lpSleep').onclick = openSleepSheet;
+document.getElementById('lpRepeat').onclick = openRepeatSheet;
+setInterval(() => { if(sleepMode === 'timer') sleepBadge(); }, 20000);
+repeatBadge();
+
 document.getElementById('lSearch').oninput = renderListen;
 
 
