@@ -109,8 +109,17 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
   font-family:"SansAr",sans-serif;font-size:.52em;vertical-align:middle;line-height:1
 }
 .mushaf .mline{white-space:nowrap;text-align:right;display:block}
-#v-q .mushafpage{margin:0 -14px;border-radius:0;border-left:0;border-right:0;padding:12px 10px;
-  box-shadow:0 0 0 0 transparent;min-height:calc(100vh - 170px)}
+#v-q #qStats{display:none}
+#v-q .card.pad{border:0;box-shadow:none;background:transparent;padding:0;margin:0;border-radius:0}
+#v-q .mushafpage{margin:0 -14px;border-radius:0;border-left:0;border-right:0;padding:8px 10px;
+  box-shadow:none;height:calc(100vh - 168px);min-height:0}
+#v-q .qzoom{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:12px;z-index:26;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 6px;
+  box-shadow:var(--shadow);gap:6px;margin:0}
+#v-q .qzoom button{min-width:38px;height:34px}
+#v-q .qzoom .lbl{min-width:44px;font-size:11px}
+#v-q #qDone{margin-top:8px}
+#v-q p.small{display:none}
 #v-q .mushaf .mline{line-height:1.62}
 .qzoom{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px}
 .qzoom button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;
@@ -394,7 +403,7 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
 
   <!-- ===== QURAN ===== -->
   <section class="view" id="v-q">
-    <div class="card pad" style="margin-bottom:12px">
+    <div class="card pad" id="qStats" style="margin-bottom:12px">
       <div class="qhead">
         <div>
           <h2 style="margin:0">ورد القرآن</h2>
@@ -1043,10 +1052,13 @@ function fitMushaf(){
     for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; }
     return w;
   };
+  const availH = Math.max(160, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
   const base = measure(20);
   if(!base) return;
   let size = 20 * avail / base;
-  size = Math.max(21, Math.min(34, size));
+  const byH = availH / (lines.length * 1.62);
+  if(byH < size) size = byH;
+  size = Math.max(13, Math.min(34, size));
   for(let k = 0; k < 8; k++){
     if(measure(size) <= avail - 1) break;
     size -= 0.5;
