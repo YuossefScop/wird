@@ -1193,7 +1193,7 @@ function renderQuran(){
   applyQZoom();
   applyPaper();
   const lg = document.getElementById('tjLegend');
-  if(lg) lg.innerHTML = S.tj ? TJ_NAMES.map((n, i) =>
+  if(lg) lg.innerHTML = (S.tj !== false) ? TJ_NAMES.map((n, i) =>
     '<span><i style="background:' + TJ_COLORS[i] + '"></i>' + n + '</span>').join('') : '';
   const foot = document.getElementById('qFoot');
   if(foot) foot.innerHTML = '<button class="btn ghost" id="qPrev2" style="margin-top:0;padding:8px 12px;width:auto">‹</button>' +
@@ -1355,7 +1355,7 @@ function tjWords(ref, text){
 }
 function tjColourWord(ref, word, text){
   const spans = tjParse()[ref];
-  if(!spans || !S.tj) return '<span class="w">' + word + '</span>';
+  if(!spans || S.tj === false) return '<span class="w">' + word + '</span>';
   const ws = tjWords(ref, text);
   const hit = ws.filter(x => x.w === word);
   if(!hit.length) return '<span class="w">' + word + '</span>';
@@ -1563,7 +1563,7 @@ function menuMain(){
     ['الأجزاء', '٣٠ جزء', 'juz'],
     ['الصفحات', '١ – ' + fmtNum(TOTAL_PAGES), 'pages'],
     ['التفسير', 'اضغط رقم الآية', 'tf'],
-    ['تلوين التجويد', (S.tj ? 'مشغّل' : 'مقفول'), 'tj'],
+    ['تلوين التجويد', (S.tj === false ? 'مقفول' : 'مشغّل'), 'tj'],
     ['العلامة', bm, 'bm'],
     ['سطوع الشاشة', fmtNum(S.bright == null ? 100 : S.bright) + '٪', 'bright'],
     ['الوضع الليلي', '', 'theme'],
