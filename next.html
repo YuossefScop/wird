@@ -673,7 +673,7 @@ function showTab(name){
   document.getElementById(map[name] || 'v-h').classList.add('on');
   if(name === 'h') renderHome();
   if(name === 'f') renderFasting();
-  if(name === 'q') renderQuran();
+  if(name === 'q'){ renderQuran(); setTimeout(fitMushaf, 60); setTimeout(fitMushaf, 500); }
   if(name === 't') renderTasbih();
   if(name === 'p') renderPrayers();
   if(name === 's') renderSettings();
