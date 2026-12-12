@@ -1458,7 +1458,7 @@ function wireMushafSwipe(){
     const w = page.clientWidth || 320;
     const far = Math.abs(dx) > Math.min(70, w * 0.18);
     if(horiz && far){
-      const forward = dx < 0;            // swipe to the left edge = next page, like a paper mushaf
+      const forward = dx > 0;            // direction flipped after testing on the phone
       const target = S.page + (forward ? 1 : -1);
       if(target >= 1 && target <= TOTAL_PAGES){
         page.style.transition = 'transform .17s ease-out';
@@ -2420,10 +2420,17 @@ function backupImport(text){
 document.addEventListener('click', e => {
   const a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
   if(!a || !inApp()) return;
-  if(typeof bridge.downloadFile !== 'function') return;
+  const name = a.getAttribute('download') || 'wird-file.mp3';
+  const raw = a.getAttribute('href') || '';
+  const remote = /^https?:/i.test(raw);
   e.preventDefault();
-  const name = a.getAttribute('download') || '';
-  try{ bridge.downloadFile(a.href, name); }catch(err){}
+  try{
+    if(!remote && typeof bridge.saveAsset === 'function'){
+      bridge.saveAsset(raw, name);            // bundled file: copy it out of the app's assets
+    } else if(typeof bridge.downloadFile === 'function'){
+      bridge.downloadFile(a.href, name);      // online file: hand it to the system downloader
+    }
+  }catch(err){}
 }, true);
 document.getElementById('bakExport').onclick = backupExport;
 document.getElementById('bakImport').onclick = () => document.getElementById('bakFile').click();
