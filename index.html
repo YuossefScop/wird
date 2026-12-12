@@ -339,6 +339,24 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
         <label class="switch"><input type="checkbox" id="sceneOn"><span class="slider"></span></label>
       </div>
       <div class="row">
+        <div><div class="lab">الأذان وقت الصلاة</div><div class="hint">يشتغل بصوت الأذان بدل الإشعار، على درجة صوت المنبه</div></div>
+        <label class="switch"><input type="checkbox" id="adhanOn"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div><div class="lab">صوت الأذان</div><div class="hint">مؤذن تختاره</div></div>
+        <select id="adhanReciter">
+          <option value="azan-fakhri">صباح فخري — ٢:٣٨</option>
+          <option value="azan-hassan">مسجد الحسن الثاني — ٢:٥٦</option>
+          <option value="azan-andrew">أذان كامل — ٣:٠٣</option>
+          <option value="azan-aqib">أذان مختصر — ١:٢٦</option>
+          <option value="azan-short">أذان قصير — ٠:٤٢</option>
+        </select>
+      </div>
+      <div class="row">
+        <div><div class="lab">جرّب صوت الأذان</div><div class="hint">يتأكد إن الصوت شغال على تليفونك</div></div>
+        <button class="chip small" id="testAdhan">جرّب</button>
+      </div>
+      <div class="row">
         <div><div class="lab">الشكل</div><div class="hint">فاتح / داكن / حسب النظام</div></div>
         <select id="themeSel">
           <option value="auto">حسب النظام</option>
@@ -362,6 +380,9 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
         <a href="https://opendua.org/licence/audio" target="_blank">opendua.org/licence/audio</a>
       </p>
       <p class="small" style="margin-top:10px">
+        الأذان: خمسة تسجيلات من ويكيميديا كومنز — صباح فخري (ملكية عامة)، ومسجد الحسن الثاني بكازابلانكا
+        و«Azan» لـ Andrewler (CC BY-SA 4.0)، و«Aaqib Azeez» و«Adhan» (CC0).
+        الإشعارات والأذان بيشتغلوا على الأندرويد بس.
         صور الخلفية: «Forest path surrounded by green trees» لـ Zed Can77 (CC0)، و«ALMA and a Starry Night»
         لـ ESO/B. Tafreshi (twanight.org) برخصة CC BY 4.0 — commons.wikimedia.org.
         التطبيق شغال أوفلاين للنصوص والأذكار والصوت المحمّل معه؛ تلاوة القرآن بتتحمّل من الإنترنت وقت السماع.
@@ -401,6 +422,7 @@ const defState = () => ({
   city: 'الفيوم', lat: 29.3074, lon: 30.84, gps: false,
   pray: {fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true},
   qiyam: true, fast: true, fastTime: '21:00', reciter: 'alafasy', scene: true,
+  adhan: {on: true, reciter: 'azan-fakhri'},
   rem: {m: {time:'05:30', on:true}, e: {time:'17:30', on:true}, s: {time:'22:00', on:true}, q: {time:'20:00', on:true}}
 });
 let S = load();
@@ -414,6 +436,7 @@ function load(){
     out.tasbih = Object.assign(d.tasbih, s.tasbih || {});
     out.pray = Object.assign(d.pray, s.pray || {});
     out.az = Object.assign(d.az, s.az || {});
+    out.adhan = Object.assign(d.adhan, s.adhan || {});
     return out;
   }catch(e){ return defState(); }
 }
@@ -693,6 +716,10 @@ function buildSchedule(){
   return out.slice(0, 200);
 }
 let lastPush = 0;
+function pushAdhan(){
+  if(!bridge || !bridge.setAdhan) return;
+  try{ bridge.setAdhan(JSON.stringify(S.adhan)); }catch(e){}
+}
 function pushSchedule(){
   if(!bridge || !bridge.setSchedule) return;
   if(Date.now() - lastPush < 3000) return;
@@ -861,6 +888,17 @@ function renderSettings(){
     const c = CITIES.find(x => x[0] === cs.value);
     if(c){ S.city = c[0]; S.lat = c[1]; S.lon = c[2]; S.gps = false; save(); renderPrayers(); pushSchedule(); }
   };
+  const ao = document.getElementById('adhanOn');
+  ao.checked = !!S.adhan.on;
+  ao.onchange = e => { S.adhan.on = e.target.checked; save(); pushAdhan(); };
+  const ar = document.getElementById('adhanReciter');
+  ar.value = S.adhan.reciter || 'azan-fakhri';
+  ar.onchange = () => { S.adhan.reciter = ar.value; save(); pushAdhan(); };
+  const ta = document.getElementById('testAdhan');
+  ta.onclick = () => {
+    if(bridge && bridge.testAdhan) bridge.testAdhan();
+    else alert('صوت الأذان شغال في نسخة الأندرويد.');
+  };
   const sc = document.getElementById('sceneOn');
   sc.checked = !!S.scene;
   sc.onchange = e => { S.scene = e.target.checked; save(); applyScene(); };
@@ -924,7 +962,7 @@ function showIntro(){
 
 /* ================= BOOT ================= */
 function boot(){
-  applyTheme(); applyScene(); paintDate(); paintAzCards(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); pushSchedule();
+  applyTheme(); applyScene(); pushAdhan(); paintDate(); paintAzCards(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); pushSchedule();
 }
 window.openReminder = function(tab){
   if(tab === 'q'){ showTab('q'); return; }
