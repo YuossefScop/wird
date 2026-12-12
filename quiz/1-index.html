@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>كويز الميكروبيولوجيا العملية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#EEF1F4;color:#111820;font-family:"Cairo","Tajawal","Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+.app{max-width:430px;margin:0 auto;padding:0 17px;min-height:100vh;display:flex;flex-direction:column}
+.screen{display:none}
+.screen.on{display:block}
+#home.on{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:100vh;padding-bottom:24px}
+#quiz.on{padding-bottom:96px}
+.card{background:#fff;border-radius:28px;padding:26px 24px;box-shadow:0 1px 2px rgba(17,24,32,.04),0 10px 26px rgba(17,24,32,.05)}
+.kicker{color:#0F766E;font-weight:800;font-size:14.5px;letter-spacing:0}
+h1{font-size:27px;font-weight:800;line-height:1.42;margin:6px 0 0}
+.sub{font-size:15px;color:#66747D;line-height:1.75;margin:10px 0 0}
+.stats{display:flex;gap:8px;margin-top:18px}
+.stat{flex:1;min-width:0;background:#E4F3F0;border-radius:18px;padding:11px 5px;text-align:center}
+.stat-l{font-size:12.5px;color:#6B7780;font-weight:700;white-space:nowrap}
+.stat-v{font-size:21px;font-weight:800;margin-top:6px}
+.btn{font-family:inherit;border:0;cursor:pointer;border-radius:16px;font-weight:800;font-size:18px;width:100%;height:56px;display:flex;align-items:center;justify-content:center;padding:0}
+.btn.primary{background:#0F766E;color:#fff}
+.btn.primary:active{background:#0C6459}
+.btn:disabled{background:#E3E8EE;color:#6B7780;cursor:default}
+#startBtn{margin-top:18px}
+.qhead{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 0}
+.chip{background:#E4F3F0;color:#0F766E;font-size:13px;font-weight:800;padding:6px 14px;border-radius:999px}
+.counter{color:#5C6B75;font-weight:800;font-size:15px}
+.bar{height:7px;background:#E3E8EE;border-radius:99px;margin:13px 0 15px;overflow:hidden}
+.bar-fill{height:100%;width:5%;background:#0F766E;border-radius:99px;transition:width .25s ease}
+.qcard{border-radius:26px;padding:22px 18px 20px}
+.qtext{font-size:20px;font-weight:800;line-height:1.62;text-align:center;margin-bottom:16px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1.5px solid #E5EBEE;border-radius:16px;padding:12px;margin-bottom:10px;font-family:inherit;font-size:16px;font-weight:700;color:#111820;cursor:pointer;transition:background .15s,border-color .15s}
+.opt:last-child{margin-bottom:0}
+.opt .badge{flex:0 0 34px;height:34px;border-radius:10px;background:#E4F3F0;color:#0F766E;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.opt .txt{flex:1;text-align:center;line-height:1.5}
+.opt .mark{flex:0 0 20px;font-size:17px;font-weight:800;opacity:0;text-align:center}
+.opt.correct{border-color:#0F766E;background:#E4F5EE}
+.opt.correct .badge{background:#0F766E;color:#fff}
+.opt.correct .mark{opacity:1;color:#0F766E}
+.opt.wrong{border-color:#A3231C;background:#FDF3F2}
+.opt.wrong .badge{background:#A3231C;color:#fff}
+.opt.wrong .mark{opacity:1;color:#A3231C}
+.opt.dim{color:#98A3AA}
+.opt.dim .badge{background:#F0F4F5;color:#A7B1B7}
+.opt.dim .txt{opacity:.85}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:18px;padding:14px 16px;border:1.5px solid #A3231C;background:#FBE9E8}
+.fb.ok{border-color:#0F766E;background:#E7F5EE}
+.fb-title{font-weight:800;font-size:16px;color:#A3231C}
+.fb.ok .fb-title{color:#0F766E}
+.fb-ans{font-weight:800;font-size:15px;margin-top:6px;line-height:1.6}
+.fb-exp{font-size:13.5px;color:#5A6870;line-height:1.8;margin-top:6px}
+.footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#EEF1F4;padding:10px 17px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:5}
+.footer.hidden{display:none}
+.btn.end{flex:0 0 88px;height:54px;background:transparent;border:1.5px solid #DCE3E8;color:#54636D;font-size:15px}
+.btn.next{flex:1;height:54px}
+.res-card{text-align:center;border-radius:26px;padding:24px 22px;margin-top:16px}
+.res-kicker{color:#0F766E;font-weight:800;font-size:14px}
+.score{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:6px 0 12px}
+#scoreNum{font-size:46px;font-weight:800;line-height:1}
+.of{font-size:18px;font-weight:800;color:#4E5C66}
+.res-line{font-size:14.5px;color:#5C6B75;line-height:1.8}
+.best-line{margin-top:10px;color:#0F766E;font-weight:800;font-size:15px;line-height:1.7}
+#retryBtn{margin-top:14px;height:54px}
+#homeBtn{margin-top:10px;height:54px;background:#E3E8EE;color:#2F3D47}
+.review-card{margin:14px 0 28px;border-radius:26px;padding:20px 18px}
+.review-card h2{font-size:20px;font-weight:800;margin:0 0 12px}
+.rev-item{background:#EEF1F4;border-radius:18px;padding:14px;margin-bottom:10px}
+.rev-item:last-child{margin-bottom:0}
+.rev-chip{display:inline-block;background:#E4F3F0;color:#0F766E;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.rev-q{font-size:15px;font-weight:800;line-height:1.65;margin:8px 0}
+.rev-line{font-size:13.5px;font-weight:800;line-height:1.7}
+.rev-line.you{color:#A3231C}
+.rev-line.right{color:#0F766E;margin-top:2px}
+.rev-exp{font-size:13px;color:#5C6B75;line-height:1.8;margin-top:6px}
+.empty{font-size:14px;color:#5C6B75;line-height:1.8}
+.hidden{display:none !important}
+@media (min-width:431px){.app{padding:0 20px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="home" class="screen on">
+    <div class="card">
+      <div class="kicker">مراجعة سريعة</div>
+      <h1>كويز الميكروبيولوجيا العملية</h1>
+      <p class="sub">أسئلة اختيار من متعدد وصح/غلط، وبعد كل إجابة تعرف الصح وليه.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-l">بنك الأسئلة</div><div class="stat-v" id="statBank">١٨٧</div></div>
+        <div class="stat"><div class="stat-l">الجولة</div><div class="stat-v" id="statCount">٢٠</div></div>
+        <div class="stat"><div class="stat-l">أفضل نتيجة</div><div class="stat-v" id="statBest">لسه</div></div>
+      </div>
+      <button class="btn primary" id="startBtn">ابدأ الكويز</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="qhead">
+      <div class="chip" id="topicChip"></div>
+      <div class="counter" id="counter"></div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <div class="card qcard">
+      <div class="qtext" id="qText"></div>
+      <div id="options"></div>
+      <div class="fb hidden" id="feedback">
+        <div class="fb-title" id="fbTitle"></div>
+        <div class="fb-ans" id="fbAns"></div>
+        <div class="fb-exp" id="fbExp"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="card res-card">
+      <div class="res-kicker">النتيجة</div>
+      <div class="score"><span id="scoreNum">0</span><span class="of" id="scoreOf">من 20</span></div>
+      <div class="res-line" id="resLine"></div>
+      <div class="best-line" id="bestLine"></div>
+    </div>
+    <button class="btn primary" id="retryBtn">جرب تاني</button>
+    <button class="btn" id="homeBtn">الرئيسية</button>
+    <div class="card review-card">
+      <h2>راجع أخطاءك</h2>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer hidden" id="footer">
+  <button class="btn primary next" id="nextBtn" disabled>التالي</button>
+  <button class="btn end" id="endBtn">إنهاء</button>
+</div>
+
+<script>
+const BANK = [
+{
+"id": 1,
+"type": "mcq",
+"q": "الجيلاتين مسحوق بروتيني يُستخدم في...",
+"options": [
+"تصليب البيئات الغذائية",
+"تحويل البيئات السائلة إلى صلبة",
+"تعقيم الأوساط بالترشيح",
+"قياس درجة حموضة الوسط"
+],
+"answer": 0,
+"explain": "الجيلاتين مسحوق بروتيني، ووظيفته تصليب البيئات الغذائية.",
+"topic": "البيئات"
+},
+{
+"id": 2,
+"type": "mcq",
+"q": "الأجار مسحوق من...",
+"options": [
+"البروتين يُستخدم في تصليب البيئات الغذائية",
+"الكربوهيدرات يُضاف للبيئات السائلة لتحويلها إلى صلبة",
+"الدهون يُضاف لبيئات الجيلاتين",
+"الأملاح يُستخدم في تعقيم الأوساط"
+],
+"answer": 1,
+"explain": "الأجار مسحوق كربوهيدراتي يُضاف للبيئات السائلة لتحويلها إلى بيئات صلبة.",
+"topic": "البيئات"
+},
+{
+"id": 3,
+"type": "tf",
+"q": "الأجار مسحوق بروتيني يُستخدم في تصليب البيئات الغذائية.",
+"answer": false,
+"explain": "الأجار مسحوق كربوهيدراتي، أما المسحوق البروتيني فهو الجيلاتين.",
+"topic": "البيئات"
+},
+{
+"id": 4,
+"type": "tf",
+"q": "الجيلاتين مسحوق كربوهيدراتي.",
+"answer": false,
+"explain": "الجيلاتين مسحوق بروتيني، والأجار هو المسحوق الكربوهيدراتي.",
+"topic": "البيئات"
+},
+{
+"id": 5,
+"type": "mcq",
+"q": "البيئة الصلبة تكون صلبة لأنها تحتوي على...",
+"options": [
+"الأجار",
+"الجيلاتين",
+"الكازين",
+"النشا"
+],
+"answer": 0,
+"explain": "البيئة الصلبة وسط معقم يحتوي العناصر اللازمة في صورة صلبة لاحتوائه على الأجار.",
+"topic": "البيئات"
+},
+{
+"id": 6,
+"type": "mcq",
+"q": "البيئة السائلة وسط غذائي معقم يحتوي العناصر اللازمة في صورة...",
+"options": [
+"صلبة",
+"سائلة",
+"شبه صلبة",
+"مائلة"
+],
+"answer": 1,
+"explain": "البيئة السائلة تحتوي العناصر اللازمة في صورة سائلة.",
+"topic": "البيئات"
+},
+{
+"id": 7,
+"type": "mcq",
+"q": "الغرض من إمالة أنبوبة البيئة الصلبة هو...",
+"options": [
+"منع دخول الأكسجين إلى الوسط",
+"تحديد حركة البكتيريا بالوخز",
+"توفير مساحة سطح كبيرة لنمو الميكروبات",
+"مقارنة ألوان الوسط"
+],
+"answer": 2,
+"explain": "البيئة المائلة تُوضع مائلة لتوفير مساحة سطح كبيرة لنمو الميكروبات.",
+"topic": "البيئات"
+},
+{
+"id": 8,
+"type": "tf",
+"q": "البيئة المائلة بيئة سائلة في أنبوبة اختبار مائلة.",
+"answer": false,
+"explain": "البيئة المائلة بيئة صلبة في أنبوبة اختبار مائلة، وليست سائلة.",
+"topic": "البيئات"
+},
+{
+"id": 9,
+"type": "mcq",
+"q": "المزرعة المائلة هي...",
+"options": [
+"ميكروبات نامية على وسط غذائي في أنابيب اختبار مائلة",
+"بيئة صلبة مائلة لم تُلقح بعد",
+"ميكروبات نامية في أنابيب أجار عميق",
+"مزرعة تحتوي على أكثر من نوع"
+],
+"answer": 0,
+"explain": "المزرعة المائلة هي ميكروبات نامية على وسط غذائي في أنابيب اختبار مائلة.",
+"topic": "البيئات"
+},
+{
+"id": 10,
+"type": "mcq",
+"q": "البيئة العميقة (Pan medium) وسط معقم في أنابيب أجار عميق يُستخدم في...",
+"options": [
+"تقدير درجة الحموضة والقلوية",
+"تحديد الحركة وحاجة الميكروبات للأكسجين",
+"تحلل النشا باليود",
+"عد المستعمرات"
+],
+"answer": 1,
+"explain": "البيئة العميقة تُستخدم لتحديد الحركة وحاجة الميكروبات للأكسجين.",
+"topic": "البيئات"
+},
+{
+"id": 11,
+"type": "tf",
+"q": "البيئة العميقة تُستخدم لتحديد حركة البكتيريا وحاجتها للأكسجين.",
+"answer": true,
+"explain": "هذا هو الغرض المذكور للبيئة العميقة في أنابيب الأجار العميق.",
+"topic": "البيئات"
+},
+{
+"id": 12,
+"type": "mcq",
+"q": "مزرعة مكونة من نوع واحد من الميكروبات تسمى...",
+"options": [
+"مزرعة مختلطة",
+"مزرعة مائلة",
+"مزرعة عميقة",
+"مزرعة نقية"
+],
+"answer": 3,
+"explain": "المزرعة النقية مكونة من نوع واحد من الميكروبات.",
+"topic": "البيئات"
+},
+{
+"id": 13,
+"type": "mcq",
+"q": "المزرعة المختلطة...",
+"options": [
+"مكونة من أكثر من نوع من الميكروبات",
+"مكونة من نوع واحد من الميكروبات",
+"بيئة صلبة في أنبوبة مائلة",
+"وسط غذائي معقم لم يُلقح"
+],
+"answer": 0,
+"explain": "المزرعة المختلطة مكونة من أكثر من نوع من الميكروبات.",
+"topic": "البيئات"
+},
+{
+"id": 14,
+"type": "tf",
+"q": "المزرعة النقية تحتوي على أكثر من نوع من الميكروبات.",
+"answer": false,
+"explain": "المزرعة النقية نوع واحد فقط، والمختلطة هي التي تحتوي أكثر من نوع.",
+"topic": "البيئات"
+},
+{
+"id": 15,
+"type": "mcq",
+"q": "وسط غذائي معقم في أنابيب أجار عميق يسمى...",
+"options": [
+"البيئة المائلة",
+"البيئة السائلة",
+"البيئة العميقة",
+"المزرعة النقية"
+],
+"answer": 2,
+"explain": "البيئة العميقة وسط غذائي معقم في أنابيب أجار عميق.",
+"topic": "البيئات"
+},
+{
+"id": 16,
+"type": "tf",
+"q": "البيئة الصلبة لا تحتوي على الأجار.",
+"answer": false,
+"explain": "البيئة الصلبة صلبة لاحتوائها على الأجار.",
+"topic": "البيئات"
+},
+{
+"id": 17,
+"type": "mcq",
+"q": "ما الفرق الأساسي بين الجيلاتين والأجار؟",
+"options": [
+"الجيلاتين بروتيني والأجار كربوهيدراتي",
+"الجيلاتين كربوهيدراتي والأجار بروتيني",
+"كلاهما مسحوق كربوهيدراتي",
+"كلاهما مسحوق بروتيني"
+],
+"answer": 0,
+"explain": "الجيلاتين مسحوق بروتيني، والأجار مسحوق كربوهيدراتي.",
+"topic": "البيئات"
+},
+{
+"id": 18,
+"type": "tf",
+"q": "البيئة السائلة تحتوي على الأجار لتحويلها إلى صلبة.",
+"answer": false,
+"explain": "الأجار يُضاف للبيئة السائلة لتحويلها إلى صلبة، والبيئة السائلة نفسها لا تحتويه.",
+"topic": "البيئات"
+},
+{
+"id": 19,
+"type": "mcq",
+"q": "أي مما يلي يُضاف إلى البيئة السائلة لتحويلها إلى بيئة صلبة؟",
+"options": [
+"الجيلاتين",
+"الصفرانين",
+"الأجار",
+"اليود"
+],
+"answer": 2,
+"explain": "الأجار هو ما يُضاف للبيئة السائلة لتحويلها إلى بيئة صلبة.",
+"topic": "البيئات"
+},
+{
+"id": 20,
+"type": "tf",
+"q": "المزرعة المائلة توجد في أنابيب اختبار مائلة.",
+"answer": true,
+"explain": "المزرعة المائلة هي نمو الميكروبات في أنابيب اختبار مائلة.",
+"topic": "البيئات"
+},
+{
+"id": 21,
+"type": "mcq",
+"q": "أي وصف ينطبق على البيئة العميقة؟",
+"options": [
+"وسط معقم في أنابيب أجار عميق",
+"بيئة سائلة في دورق",
+"بيئة صلبة في أنبوبة مائلة",
+"مزرعة في طبق بتري"
+],
+"answer": 0,
+"explain": "البيئة العميقة وسط معقم في أنابيب أجار عميق.",
+"topic": "البيئات"
+},
+{
+"id": 22,
+"type": "mcq",
+"q": "البيئة الصلبة وسط غذائي معقم يحتوي العناصر اللازمة في صورة...",
+"options": [
+"سائلة لاحتوائها على الجيلاتين",
+"صلبة لاحتوائها على الأجار",
+"مائلة لتوفير مساحة سطح",
+"غازية لنمو الهوائيات"
+],
+"answer": 1,
+"explain": "البيئة الصلبة صلبة لاحتوائها على الأجار.",
+"topic": "البيئات"
+},
+{
+"id": 23,
+"type": "tf",
+"q": "البيئة العميقة بيئة صلبة في أنبوبة مائلة.",
+"answer": false,
+"explain": "هذا وصف البيئة المائلة، أما العميقة فهي في أنابيب أجار عميق.",
+"topic": "البيئات"
+},
+{
+"id": 24,
+"type": "mcq",
+"q": "الجيلاتين يُستخدم أساسًا في...",
+"options": [
+"تعقيم الأوساط",
+"قياس درجة الحموضة",
+"صبغ البكتيريا",
+"تصليب البيئات الغذائية"
+],
+"answer": 3,
+"explain": "الجيلاتين مسحوق بروتيني يُستخدم في تصليب البيئات الغذائية.",
+"topic": "البيئات"
+},
+{
+"id": 25,
+"type": "tf",
+"q": "البيئة المائلة توفر مساحة سطح صغيرة لنمو الميكروبات.",
+"answer": false,
+"explain": "البيئة المائلة تُوفّر مساحة سطح كبيرة لنمو الميكروبات.",
+"topic": "البيئات"
+},
+{
+"id": 26,
+"type": "mcq",
+"q": "الإبرة المستقيمة تُستخدم في...",
+"options": [
+"التخطيط على سطح الأطباق",
+"تلقيح بيئات الأجار العميق بطريقة الوخز",
+"قياس درجة حموضة الوسط",
+"تعقيم الأوساط بالترشيح"
+],
+"answer": 1,
+"explain": "الإبرة المستقيمة تُستخدم لتلقيح بيئات الأجار العميق بالوخز لتحديد الحركة وحاجة الأكسجين.",
+"topic": "الأدوات"
+},
+{
+"id": 27,
+"type": "mcq",
+"q": "الإبرة ذات العقدة (Loop) تُستخدم في...",
+"options": [
+"الوخز في أنابيب الأجار العميق",
+"سحب العينات من قاع الأنبوبة",
+"نقل اللقاح والتخطيط على سطح الأطباق والبيئات المائلة",
+"تعقيم الأوساط الحساسة للحرارة"
+],
+"answer": 2,
+"explain": "الإبرة ذات العقدة تُستخدم في نقل اللقاح والتخطيط على سطح الأطباق والبيئات الغذائية المائلة.",
+"topic": "الأدوات"
+},
+{
+"id": 28,
+"type": "tf",
+"q": "الإبرة المستقيمة تُستخدم في التخطيط على سطح الأطباق.",
+"answer": false,
+"explain": "التخطيط على سطح الأطباق يتم بالإبرة ذات العقدة، والمستقيمة للوخز.",
+"topic": "الأدوات"
+},
+{
+"id": 29,
+"type": "tf",
+"q": "الإبرة ذات العقدة تُستخدم في نقل اللقاح والتخطيط على سطح الأطباق.",
+"answer": true,
+"explain": "هذا هو الاستخدام المذكور للإبرة ذات العقدة.",
+"topic": "الأدوات"
+},
+{
+"id": 30,
+"type": "mcq",
+"q": "الوخز في بيئة الأجار العميق يتم باستخدام...",
+"options": [
+"إبرة تلقيح ذات عقدة",
+"إبرة تلقيح مستقيمة",
+"مرشح غشائي",
+"ورق pH"
+],
+"answer": 1,
+"explain": "الوخز في الأجار العميق يتم بالإبرة المستقيمة.",
+"topic": "الأدوات"
+},
+{
+"id": 31,
+"type": "mcq",
+"q": "ورق pH يُستخدم في...",
+"options": [
+"القياس الإلكتروني الدقيق للحموضة",
+"تعقيم الوسط بالترشيح",
+"تقدير درجة الحموضة والقلوية للوسط",
+"تنمية اللاهوائيات"
+],
+"answer": 2,
+"explain": "ورق pH لتقدير درجة الحموضة والقلوية للوسط.",
+"topic": "الأدوات"
+},
+{
+"id": 32,
+"type": "mcq",
+"q": "صندوق مقارنة الألوان يُستخدم في...",
+"options": [
+"قياس الحموضة إلكترونيًا",
+"عد المستعمرات",
+"تعقيم البيئات",
+"تقدير درجة الحموضة والقلوية عن طريق مقارنة الألوان"
+],
+"answer": 3,
+"explain": "صندوق مقارنة الألوان يقدّر الحموضة والقلوية بمقارنة ألوان الوسط.",
+"topic": "الأدوات"
+},
+{
+"id": 33,
+"type": "mcq",
+"q": "أي أداة تعطي قياسًا إلكترونيًا دقيقًا لدرجة الحموضة والقلوية؟",
+"options": [
+"pH meter",
+"ورق pH",
+"صندوق مقارنة الألوان",
+"مرشح زايتس"
+],
+"answer": 0,
+"explain": "جهاز pH meter إلكتروني ويقيس الحموضة والقلوية بدقة.",
+"topic": "الأدوات"
+},
+{
+"id": 34,
+"type": "tf",
+"q": "جهاز pH meter جهاز إلكتروني لقياس درجة حموضة وقلوية البيئات بدقة.",
+"answer": true,
+"explain": "هذا وصف جهاز pH meter في المستند.",
+"topic": "الأدوات"
+},
+{
+"id": 35,
+"type": "mcq",
+"q": "مرشح زايتس هو...",
+"options": [
+"مرشح زجاجي مسامي",
+"قرص غشائي دقيق المسام",
+"مرشح معدني مزود بقرص أسبستوس",
+"جهاز إلكتروني لقياس pH"
+],
+"answer": 2,
+"explain": "مرشح زايتس مرشح معدني مزود بقرص أسبستوس.",
+"topic": "الأدوات"
+},
+{
+"id": 36,
+"type": "mcq",
+"q": "المرشح الزجاجي المسامي يُعرف باسم...",
+"options": [
+"Seitz Filter",
+"Membrane Filter",
+"GasPak Jar",
+"Sintered Glass Filter"
+],
+"answer": 3,
+"explain": "المرشح الزجاجي المسامي هو Sintered Glass Filter.",
+"topic": "الأدوات"
+},
+{
+"id": 37,
+"type": "mcq",
+"q": "المرشح الغشائي هو...",
+"options": [
+"قرص غشائي دقيق المسام",
+"قرص أسبستوس داخل جسم معدني",
+"زجاج مسامي",
+"ورق لتقدير الحموضة"
+],
+"answer": 0,
+"explain": "المرشح الغشائي قرص غشائي دقيق المسام.",
+"topic": "الأدوات"
+},
+{
+"id": 38,
+"type": "tf",
+"q": "مرشح زايتس مرشح زجاجي مسامي.",
+"answer": false,
+"explain": "مرشح زايتس معدني بقرص أسبستوس، والزجاجي المسامي مرشح آخر.",
+"topic": "الأدوات"
+},
+{
+"id": 39,
+"type": "tf",
+"q": "تُستخدم المرشحات لتعقيم الأوساط شديدة الحساسية للحرارة العالية.",
+"answer": true,
+"explain": "المرشحات الثلاثة تُستخدم لتعقيم المواد شديدة الحساسية للحرارة.",
+"topic": "الأدوات"
+},
+{
+"id": 40,
+"type": "mcq",
+"q": "لماذا نعقم بالترشيح بدلًا من الحرارة؟",
+"options": [
+"لأن الترشيح يقتل الجراثيم بالحرارة",
+"لأن الترشيح يعمل على البيئات الصلبة فقط",
+"لأن الترشيح أسرع من الحرارة الجافة",
+"لأن الأوساط شديدة الحساسية للحرارة العالية"
+],
+"answer": 3,
+"explain": "الترشيح يُستخدم للأوساط شديدة الحساسية للحرارة العالية.",
+"topic": "الأدوات"
+},
+{
+"id": 41,
+"type": "tf",
+"q": "المرشح الغشائي يحتوي على قرص أسبستوس.",
+"answer": false,
+"explain": "قرص الأسبستوس يخص مرشح زايتس، والغشائي قرص دقيق المسام.",
+"topic": "الأدوات"
+},
+{
+"id": 42,
+"type": "mcq",
+"q": "أي مرشح يوصف بأنه معدني مزود بقرص أسبستوس؟",
+"options": [
+"المرشح الزجاجي",
+"مرشح زايتس",
+"المرشح الغشائي",
+"المرشح الورقي"
+],
+"answer": 1,
+"explain": "مرشح زايتس هو المعدني المزود بقرص أسبستوس.",
+"topic": "الأدوات"
+},
+{
+"id": 43,
+"type": "mcq",
+"q": "التعقيم بالترشيح يناسب...",
+"options": [
+"الأوساط التي تتحمل الحرارة العالية",
+"أدوات التلقيح المعدنية",
+"الأوساط الحساسة للحرارة العالية",
+"البيئات الصلبة فقط"
+],
+"answer": 2,
+"explain": "الترشيح للأوساط الحساسة للحرارة العالية.",
+"topic": "الأدوات"
+},
+{
+"id": 44,
+"type": "tf",
+"q": "المرشح الزجاجي مرشح مسامي.",
+"answer": true,
+"explain": "المرشح الزجاجي وصفه في المستند أنه مسامي.",
+"topic": "الأدوات"
+},
+{
+"id": 45,
+"type": "mcq",
+"q": "الإبرة التي تُحدد حركة البكتيريا في الأجار العميق هي...",
+"options": [
+"المستقيمة",
+"ذات العقدة",
+"الغشائية",
+"الزجاجية"
+],
+"answer": 0,
+"explain": "الوخز بالإبرة المستقيمة هو ما يحدد الحركة وحاجة الأكسجين.",
+"topic": "الأدوات"
+},
+{
+"id": 46,
+"type": "tf",
+"q": "الإبرة ذات العقدة تُستخدم في الوخز داخل أنابيب الأجار العميق.",
+"answer": false,
+"explain": "الوخز يتم بالإبرة المستقيمة، وذات العقدة للتخطيط ونقل اللقاح.",
+"topic": "الأدوات"
+},
+{
+"id": 47,
+"type": "mcq",
+"q": "التخطيط على البيئات الغذائية المائلة يتم بـ...",
+"options": [
+"الإبرة المستقيمة",
+"قرص أسبستوس",
+"الإبرة ذات العقدة",
+"صندوق مقارنة الألوان"
+],
+"answer": 2,
+"explain": "التخطيط على الأطباق والبيئات المائلة يتم بالإبرة ذات العقدة.",
+"topic": "الأدوات"
+},
+{
+"id": 48,
+"type": "mcq",
+"q": "أي مما يلي ليس من أدوات تقدير درجة الحموضة؟",
+"options": [
+"ورق pH",
+"pH meter",
+"صندوق مقارنة الألوان",
+"مرشح زايتس"
+],
+"answer": 3,
+"explain": "مرشح زايتس للتعقيم بالترشيح وليس لتقدير الحموضة.",
+"topic": "الأدوات"
+},
+{
+"id": 49,
+"type": "tf",
+"q": "صندوق مقارنة الألوان يقدّر الحموضة بمقارنة ألوان الوسط.",
+"answer": true,
+"explain": "هذا هو استخدام صندوق مقارنة الألوان.",
+"topic": "الأدوات"
+},
+{
+"id": 50,
+"type": "mcq",
+"q": "في الصبغ البسيط السالب...",
+"options": [
+"الميكروب يأخذ لون الصبغة بينما الوسط شفاف",
+"الوسط يأخذ لون الصبغ بينما الميكروب شفاف",
+"كلاهما يأخذ لون الصبغة",
+"لا يتلون أي منهما"
+],
+"answer": 1,
+"explain": "في الصبغ السالب يتلون الوسط ويظل الميكروب شفافًا.",
+"topic": "الصبغات"
+},
+{
+"id": 51,
+"type": "mcq",
+"q": "في الصبغ البسيط الموجب...",
+"options": [
+"الوسط يأخذ لون الصبغ بينما الميكروب شفاف",
+"الجراثيم تتلون بالأخضر",
+"الميكروب يأخذ لون الصبغة بينما الوسط شفاف",
+"الخلايا الخضرية تتلون بالأحمر"
+],
+"answer": 2,
+"explain": "في الصبغ الموجب يتلون الميكروب ويبقى الوسط شفافًا.",
+"topic": "الصبغات"
+},
+{
+"id": 52,
+"type": "tf",
+"q": "في الصبغ السالب يتلون الميكروب ويبقى الوسط شفافًا.",
+"answer": false,
+"explain": "العكس: الوسط هو الذي يتلون والميكروب يبقى شفافًا.",
+"topic": "الصبغات"
+},
+{
+"id": 53,
+"type": "tf",
+"q": "في الصبغ الموجب يتلون الميكروب ويبقى الوسط شفافًا.",
+"answer": true,
+"explain": "هذه هي نتيجة الصبغ البسيط الموجب.",
+"topic": "الصبغات"
+},
+{
+"id": 54,
+"type": "mcq",
+"q": "نتيجة صبغ جرام لـ Bacillus subtilis هي...",
+"options": [
+"أحمر",
+"بنفسجي",
+"أخضر",
+"أزرق"
+],
+"answer": 1,
+"explain": "B. subtilis موجب الجرام فتتلون خلاياه بالبنفسجي.",
+"topic": "الصبغات"
+},
+{
+"id": 55,
+"type": "mcq",
+"q": "نتيجة صبغ جرام لـ Escherichia coli هي...",
+"options": [
+"بنفسجي",
+"أخضر",
+"أحمر",
+"أزرق مخضر"
+],
+"answer": 2,
+"explain": "E. coli سالب الجرام فتتلون خلاياه بالأحمر.",
+"topic": "الصبغات"
+},
+{
+"id": 56,
+"type": "mcq",
+"q": "أي ميكروب يظهر سالب الجرام؟",
+"options": [
+"Bacillus subtilis",
+"Staphylococcus aureus",
+"Saccharomyces cerevisiae",
+"Escherichia coli"
+],
+"answer": 3,
+"explain": "E. coli هو السالب الوحيد بين الميكروبات المذكورة.",
+"topic": "الصبغات"
+},
+{
+"id": 57,
+"type": "mcq",
+"q": "أي ميكروب يظهر في صبغ جرام كخلايا كروية في مجموعات تشبه عناقيد العنب؟",
+"options": [
+"Staphylococcus aureus",
+"Saccharomyces cerevisiae",
+"Escherichia coli",
+"Bacillus subtilis"
+],
+"answer": 0,
+"explain": "S. aureus خلاياه كروية في مجموعات على شكل عناقيد عنب.",
+"topic": "الصبغات"
+},
+{
+"id": 58,
+"type": "tf",
+"q": "Escherichia coli موجب الجرام.",
+"answer": false,
+"explain": "E. coli سالب الجرام ويظهر بالأحمر في صبغ جرام.",
+"topic": "الصبغات"
+},
+{
+"id": 59,
+"type": "tf",
+"q": "Staphylococcus aureus موجب الجرام وغير متحرك.",
+"answer": true,
+"explain": "S. aureus موجب الجرام وغير متحرك وغير متجرثم.",
+"topic": "الصبغات"
+},
+{
+"id": 60,
+"type": "tf",
+"q": "Bacillus subtilis غير متجرثم.",
+"answer": false,
+"explain": "B. subtilis متجرثم، وهذا مذكور في وصفه.",
+"topic": "الصبغات"
+},
+{
+"id": 61,
+"type": "tf",
+"q": "Saccharomyces cerevisiae متحرك.",
+"answer": false,
+"explain": "S. cerevisiae غير متحرك.",
+"topic": "الصبغات"
+},
+{
+"id": 62,
+"type": "mcq",
+"q": "وصف Bacillus subtilis في المستند...",
+"options": [
+"عصوي قصير، مفرد، سالب الجرام",
+"عصوي طويل، مفرد أو في سلاسل، متحرك، متجرثم، موجب الجرام",
+"كروي في عناقيد، غير متحرك",
+"كروي أو بيضاوي كبير، غير متحرك"
+],
+"answer": 1,
+"explain": "هذا وصف B. subtilis كما ورد مع صبغاته.",
+"topic": "الصبغات"
+},
+{
+"id": 63,
+"type": "mcq",
+"q": "وصف Escherichia coli...",
+"options": [
+"عصوي طويل في سلاسل، متجرثم، موجب الجرام",
+"كروي في عناقيد عنب، غير متحرك",
+"عصوي قصير، مفرد، سالب الجرام، متحرك، غير متجرثم",
+"بيضاوي كبير، متجرثم"
+],
+"answer": 2,
+"explain": "E. coli عصوي قصير مفرد، سالب الجرام، متحرك وغير متجرثم.",
+"topic": "الصبغات"
+},
+{
+"id": 64,
+"type": "mcq",
+"q": "وصف Saccharomyces cerevisiae...",
+"options": [
+"عصوي قصير سالب الجرام ومتحرك",
+"كروي في عناقيد، موجب الجرام",
+"عصوي طويل متجرثم",
+"كروي أو بيضاوي كبير الحجم، غير متحرك، غير متجرثم، موجب الجرام"
+],
+"answer": 3,
+"explain": "S. cerevisiae كروي أو بيضاوي كبير، غير متحرك وغير متجرثم، موجب الجرام.",
+"topic": "الصبغات"
+},
+{
+"id": 65,
+"type": "mcq",
+"q": "في صبغ الجراثيم، لون الجراثيم في النتيجة الموجبة...",
+"options": [
+"أخضر",
+"أحمر",
+"بنفسجي",
+"أزرق"
+],
+"answer": 0,
+"explain": "الجراثيم تظهر باللون الأخضر بلون أخضر المالاكيت.",
+"topic": "الصبغات"
+},
+{
+"id": 66,
+"type": "mcq",
+"q": "الصبغة التي تُلوّن الجراثيم باللون الأخضر في صبغ الجراثيم هي...",
+"options": [
+"الصفرانين",
+"أخضر المالاكيت",
+"اليود",
+"حمض الأوكساليك"
+],
+"answer": 1,
+"explain": "أخضر المالاكيت هو الذي يعطي الجراثيم اللون الأخضر.",
+"topic": "الصبغات"
+},
+{
+"id": 67,
+"type": "mcq",
+"q": "الخلايا الخضرية في صبغ الجراثيم تأخذ لون...",
+"options": [
+"الأخضر (أخضر المالاكيت)",
+"البنفسجي",
+"الأحمر (الصفرانين)",
+"الأزرق"
+],
+"answer": 2,
+"explain": "الخلايا الخضرية تأخذ لون صبغة الصفرانين الأحمر.",
+"topic": "الصبغات"
+},
+{
+"id": 68,
+"type": "tf",
+"q": "في صبغ الجراثيم تظهر الجراثيم حمراء والخلايا الخضرية خضراء.",
+"answer": false,
+"explain": "العكس: الجراثيم خضراء والخلايا الخضرية حمراء.",
+"topic": "الصبغات"
+},
+{
+"id": 69,
+"type": "tf",
+"q": "صبغ الجراثيم يُظهر الجراثيم باللون الأخضر.",
+"answer": true,
+"explain": "النتيجة الموجبة لصبغ الجراثيم ظهور الجراثيم باللون الأخضر.",
+"topic": "الصبغات"
+},
+{
+"id": 70,
+"type": "mcq",
+"q": "أي ميكروب استُخدم في صبغ الجراثيم في المستند؟",
+"options": [
+"Escherichia coli",
+"Bacillus subtilis",
+"Staphylococcus aureus",
+"Saccharomyces cerevisiae"
+],
+"answer": 1,
+"explain": "صبغ الجراثيم أُجري على B. subtilis.",
+"topic": "الصبغات"
+},
+{
+"id": 71,
+"type": "mcq",
+"q": "أي ميكروب يظهر بنفسجيًا في صبغ جرام؟",
+"options": [
+"Escherichia coli",
+"Pseudomonas sp.",
+"Staphylococcus aureus",
+"Cytophaga sp."
+],
+"answer": 2,
+"explain": "S. aureus موجب الجرام ويظهر بنفسجيًا.",
+"topic": "الصبغات"
+},
+{
+"id": 72,
+"type": "mcq",
+"q": "الميكروب الذي ورد في صبغ الجراثيم موصوف بأنه هوائي إجباري هو...",
+"options": [
+"Escherichia coli",
+"Staphylococcus aureus",
+"Saccharomyces cerevisiae",
+"Bacillus subtilis"
+],
+"answer": 3,
+"explain": "B. subtilis هو الميكروب المتجرثم والهوائي الإجباري في المستند.",
+"topic": "الصبغات"
+},
+{
+"id": 73,
+"type": "tf",
+"q": "Saccharomyces cerevisiae موجب الجرام.",
+"answer": true,
+"explain": "S. cerevisiae موجب الجرام ويظهر بنفسجيًا في صبغ جرام.",
+"topic": "الصبغات"
+},
+{
+"id": 74,
+"type": "tf",
+"q": "Staphylococcus aureus خلاياه كروية مفردة أو في أزواج أو في عناقيد.",
+"answer": true,
+"explain": "هذا وصف S. aureus في المستند.",
+"topic": "الصبغات"
+},
+{
+"id": 75,
+"type": "mcq",
+"q": "نتيجة الصبغ البسيط الموجب لـ Saccharomyces cerevisiae...",
+"options": [
+"الوسط يتلون بالصبغة وظل الميكروب شفاف",
+"الجراثيم تظهر خضراء",
+"الميكروب يأخذ لون الصبغة بينما الوسط شفاف",
+"الخلايا تظهر حمراء"
+],
+"answer": 2,
+"explain": "الصبغ الموجب يلوّن الميكروب ويترك الوسط شفافًا.",
+"topic": "الصبغات"
+},
+{
+"id": 76,
+"type": "mcq",
+"q": "نتيجة الصبغ البسيط السالب لـ Saccharomyces cerevisiae...",
+"options": [
+"الميكروب يتلون والوسط شفاف",
+"الخلايا تظهر بنفسجية",
+"الجراثيم تظهر خضراء",
+"تلوّن الوسط بالصبغة وظل الميكروب شفافًا"
+],
+"answer": 3,
+"explain": "الصبغ السالب يلوّن الوسط ويترك الميكروب شفافًا.",
+"topic": "الصبغات"
+},
+{
+"id": 77,
+"type": "tf",
+"q": "صبغ الجرام لـ Saccharomyces cerevisiae يُظهر الخلايا بنفسجية.",
+"answer": true,
+"explain": "S. cerevisiae موجب الجرام، فتظهر خلاياه بنفسجية.",
+"topic": "الصبغات"
+},
+{
+"id": 78,
+"type": "tf",
+"q": "صبغ الجرام لـ Escherichia coli يُظهر الخلايا بنفسجية.",
+"answer": false,
+"explain": "E. coli سالب الجرام، فتظهر خلاياه حمراء.",
+"topic": "الصبغات"
+},
+{
+"id": 79,
+"type": "mcq",
+"q": "أي ميكروب يوصف بأنه مفرد أو في سلاسل؟",
+"options": [
+"Escherichia coli",
+"Staphylococcus aureus",
+"Bacillus subtilis",
+"Saccharomyces cerevisiae"
+],
+"answer": 2,
+"explain": "B. subtilis يوصف بأنه عصوي طويل مفرد أو في سلاسل.",
+"topic": "الصبغات"
+},
+{
+"id": 80,
+"type": "mcq",
+"q": "أي ميكروب يوصف بأنه كبير الحجم؟",
+"options": [
+"Escherichia coli",
+"Bacillus subtilis",
+"Pseudomonas sp.",
+"Saccharomyces cerevisiae"
+],
+"answer": 3,
+"explain": "S. cerevisiae يوصف بأنه كروي أو بيضاوي كبير الحجم.",
+"topic": "الصبغات"
+},
+{
+"id": 81,
+"type": "tf",
+"q": "الخلايا الخضرية تأخذ لون صبغة الصفرانين في صبغ الجراثيم.",
+"answer": true,
+"explain": "الخلايا الخضرية تظهر بالأحمر لون صبغة الصفرانين.",
+"topic": "الصبغات"
+},
+{
+"id": 82,
+"type": "mcq",
+"q": "نتيجة الصبغ البسيط الموجب لـ Bacillus subtilis...",
+"options": [
+"الوسط أخذ لون الصبغ بينما الميكروب شفاف",
+"الميكروب أخذ لون الصبغة بينما الوسط شفاف",
+"الجراثيم أخذت اللون الأخضر",
+"الخلايا أخذت اللون الأحمر"
+],
+"answer": 1,
+"explain": "الصبغ الموجب يلوّن الميكروب ويترك الوسط شفافًا.",
+"topic": "الصبغات"
+},
+{
+"id": 83,
+"type": "mcq",
+"q": "نتيجة الصبغ البسيط السالب لـ Bacillus subtilis...",
+"options": [
+"الميكروب أخذ لون الصبغة بينما الوسط شفاف",
+"الجراثيم أخذت اللون الأخضر",
+"الوسط أخذ لون الصبغ بينما الميكروب شفاف",
+"الخلايا أخذت اللون البنفسجي"
+],
+"answer": 2,
+"explain": "الصبغ السالب يلوّن الوسط ويترك الميكروب شفافًا.",
+"topic": "الصبغات"
+},
+{
+"id": 84,
+"type": "tf",
+"q": "المستند ذكر صبغ جرام لأربعة ميكروبات مختلفة.",
+"answer": true,
+"explain": "B. subtilis وE. coli وS. aureus وS. cerevisiae.",
+"topic": "الصبغات"
+},
+{
+"id": 85,
+"type": "mcq",
+"q": "أي مما يلي موجب الجرام وغير متجرثم؟",
+"options": [
+"Staphylococcus aureus",
+"Bacillus subtilis",
+"Escherichia coli",
+"Clostridium sp."
+],
+"answer": 0,
+"explain": "S. aureus موجب الجرام وغير متجرثم، أما B. subtilis فمتجرثم.",
+"topic": "الصبغات"
+},
+{
+"id": 86,
+"type": "tf",
+"q": "Escherichia coli عصوي قصير ومفرد.",
+"answer": true,
+"explain": "هذا وصف E. coli في المستند.",
+"topic": "الصبغات"
+},
+{
+"id": 87,
+"type": "mcq",
+"q": "الميكروب المتجرثم بين الميكروبات المذكورة في الصبغات هو...",
+"options": [
+"Escherichia coli",
+"Staphylococcus aureus",
+"Bacillus subtilis",
+"Saccharomyces cerevisiae"
+],
+"answer": 2,
+"explain": "B. subtilis وحده هو المتجرثم بين هذه الميكروبات.",
+"topic": "الصبغات"
+},
+{
+"id": 88,
+"type": "mcq",
+"q": "في صبغ الجراثيم، أي لون يدل على النتيجة الموجبة؟",
+"options": [
+"الأحمر",
+"البنفسجي",
+"الأزرق",
+"الأخضر"
+],
+"answer": 3,
+"explain": "اللون الأخضر للجراثيم هو دليل النتيجة الموجبة.",
+"topic": "الصبغات"
+},
+{
+"id": 89,
+"type": "mcq",
+"q": "الميكروب الهوائي الإجباري ينمو...",
+"options": [
+"عند سطح البيئة السائلة",
+"في قاع الأنبوبة",
+"أسفل السطح بقليل",
+"في جميع أنحاء الأنبوبة"
+],
+"answer": 0,
+"explain": "الهوائي الإجباري يحتاج الأكسجين الجوي فينمو عند سطح البيئة السائلة.",
+"topic": "الأكسجين"
+},
+{
+"id": 90,
+"type": "mcq",
+"q": "Clostridium sp. ينمو...",
+"options": [
+"عند سطح البيئة السائلة",
+"في قاع الأنبوبة بعيدًا عن الأكسجين",
+"أسفل السطح بقليل",
+"في جميع أنحاء الأنبوبة"
+],
+"answer": 1,
+"explain": "Clostridium sp. لاهوائي إجباري فينمو في القاع بعيدًا عن الأكسجين.",
+"topic": "الأكسجين"
+},
+{
+"id": 91,
+"type": "mcq",
+"q": "Lactobacillus sp. ينمو...",
+"options": [
+"في قاع الأنبوبة",
+"عند سطح البيئة السائلة",
+"أسفل السطح بقليل حيث يقل تركيز الأكسجين",
+"في جميع أنحاء الأنبوبة"
+],
+"answer": 2,
+"explain": "Lactobacillus sp. محب للأكسجين بكمية قليلة فينمو أسفل السطح بقليل.",
+"topic": "الأكسجين"
+},
+{
+"id": 92,
+"type": "mcq",
+"q": "Escherichia coli من حيث الأكسجين...",
+"options": [
+"هوائي إجباري",
+"محب للأكسجين بكمية قليلة",
+"لاهوائي إجباري",
+"اختياري التهوية"
+],
+"answer": 3,
+"explain": "E. coli اختياري التهوية وينمو في جميع أنحاء الأنبوبة.",
+"topic": "الأكسجين"
+},
+{
+"id": 93,
+"type": "mcq",
+"q": "أي ميكروب ينمو في جميع أنحاء الأنبوبة؟",
+"options": [
+"Escherichia coli",
+"Clostridium sp.",
+"Lactobacillus sp.",
+"Bacillus subtilis"
+],
+"answer": 0,
+"explain": "E. coli اختياري التهوية، ومكان نموه جميع أنحاء الأنبوبة.",
+"topic": "الأكسجين"
+},
+{
+"id": 94,
+"type": "tf",
+"q": "الميكروب الهوائي الإجباري ينمو في قاع الأنبوبة.",
+"answer": false,
+"explain": "الهوائي الإجباري ينمو عند السطح، والقاع للاهوائي الإجباري.",
+"topic": "الأكسجين"
+},
+{
+"id": 95,
+"type": "tf",
+"q": "Lactobacillus sp. محب للأكسجين بكمية قليلة.",
+"answer": true,
+"explain": "هذا تصنيف Lactobacillus sp. في المستند.",
+"topic": "الأكسجين"
+},
+{
+"id": 96,
+"type": "tf",
+"q": "Escherichia coli لاهوائي إجباري.",
+"answer": false,
+"explain": "E. coli اختياري التهوية وليس لاهوائيًا إجباريًا.",
+"topic": "الأكسجين"
+},
+{
+"id": 97,
+"type": "mcq",
+"q": "الغشاء أو طبقة النمو الكثيفة عند سطح الوسط السائل يكوّنها...",
+"options": [
+"Bacillus subtilis",
+"Clostridium sp.",
+"Lactobacillus sp.",
+"Escherichia coli"
+],
+"answer": 0,
+"explain": "B. subtilis هوائي إجباري ويكوّن غشاء أو طبقة نمو كثيفة عند السطح.",
+"topic": "الأكسجين"
+},
+{
+"id": 98,
+"type": "mcq",
+"q": "جهاز الجازباك يُستخدم في...",
+"options": [
+"تنمية الميكروبات الهوائية",
+"تنمية الميكروبات اللاهوائية شديدة الحساسية للأكسجين",
+"قياس درجة الحموضة",
+"التعقيم بالترشيح"
+],
+"answer": 1,
+"explain": "الجازباك لتنمية اللاهوائيات شديدة الحساسية للأكسجين.",
+"topic": "الأكسجين"
+},
+{
+"id": 99,
+"type": "mcq",
+"q": "طريقة الفاسبار تعمل عن طريق...",
+"options": [
+"سحب الهواء من الأنبوبة",
+"إضافة ميكروب هوائي للوسط",
+"طبقة عازلة فوق سطح البيئة السائلة لمنع دخول الأكسجين",
+"قرص أسبستوس في الغطاء"
+],
+"answer": 2,
+"explain": "الفاسبار طبقة عازلة فوق سطح البيئة السائلة تمنع دخول الأكسجين.",
+"topic": "الأكسجين"
+},
+{
+"id": 100,
+"type": "tf",
+"q": "طريقة الفاسبار تعتمد على طبقة عازلة تمنع دخول الأكسجين.",
+"answer": true,
+"explain": "هذا هو تعريف طريقة الفاسبار.",
+"topic": "الأكسجين"
+},
+{
+"id": 101,
+"type": "mcq",
+"q": "لتنمية ميكروب لاهوائي باستخدام ميكروب هوائي، نزرع الهوائي لكي...",
+"options": [
+"يستهلك الأكسجين في الحيز المغلق فتتهيأ ظروف لاهوائية",
+"يفرز إنزيمات تحلل الأكسجين",
+"يرفع درجة حرارة الوسط",
+"ينتج غازًا داخل أنبوبة درهام"
+],
+"answer": 0,
+"explain": "الميكروب الهوائي يستهلك الأكسجين في الحيز المغلق فتتهيأ ظروف لاهوائية.",
+"topic": "الأكسجين"
+},
+{
+"id": 102,
+"type": "tf",
+"q": "يمكن تنمية ميكروب لاهوائي في حيز مغلق بزراعة ميكروب هوائي معه.",
+"answer": true,
+"explain": "الهوائي يستهلك الأكسجين في الحيز المغلق فتتهيأ الظروف اللاهوائية.",
+"topic": "الأكسجين"
+},
+{
+"id": 103,
+"type": "mcq",
+"q": "أي مما يلي يمثل الميكروب اللاهوائي الإجباري (Strict Anaerobes) في المستند؟",
+"options": [
+"Bacillus subtilis",
+"Lactobacillus sp.",
+"Clostridium sp.",
+"Escherichia coli"
+],
+"answer": 2,
+"explain": "Clostridium sp. هو الميكروب اللاهوائي الإجباري المذكور في المستند.",
+"topic": "الأكسجين"
+},
+{
+"id": 104,
+"type": "tf",
+"q": "Bacillus subtilis هوائي إجباري.",
+"answer": true,
+"explain": "B. subtilis هوائي إجباري وينمو عند سطح الوسط.",
+"topic": "الأكسجين"
+},
+{
+"id": 105,
+"type": "mcq",
+"q": "أي مجموعة تنمو أسفل السطح بقليل؟",
+"options": [
+"المحبة للأكسجين بكمية قليلة",
+"الهوائيات الإجبارية",
+"اللاهوائيات الإجبارية",
+"الاختيارية التهوية"
+],
+"answer": 0,
+"explain": "المحبة للأكسجين القليل تنمو أسفل السطح بقليل.",
+"topic": "الأكسجين"
+},
+{
+"id": 106,
+"type": "mcq",
+"q": "في أنبوبة الأجار العميق، مكان النمو الذي يدل على ميكروب لا يحتاج الأكسجين هو...",
+"options": [
+"سطح الوسط",
+"قاع الأنبوبة",
+"أسفل السطح بقليل",
+"جميع أنحاء الأنبوبة"
+],
+"answer": 1,
+"explain": "النمو في القاع بعيدًا عن الأكسجين يدل على ميكروب لا يحتاج الأكسجين.",
+"topic": "الأكسجين"
+},
+{
+"id": 107,
+"type": "tf",
+"q": "الميكروب الاختياري التهوية ينمو عند السطح فقط.",
+"answer": false,
+"explain": "الاختياري التهوية ينمو في جميع أنحاء الأنبوبة.",
+"topic": "الأكسجين"
+},
+{
+"id": 108,
+"type": "tf",
+"q": "جهاز الجازباك يوفر ظروفًا لاهوائية.",
+"answer": true,
+"explain": "الجازباك يُستخدم لتنمية اللاهوائيات شديدة الحساسية للأكسجين.",
+"topic": "الأكسجين"
+},
+{
+"id": 109,
+"type": "mcq",
+"q": "الوسط المناسب لتحديد حاجة الميكروب للأكسجين هو...",
+"options": [
+"أنبوبة أجار عميق",
+"طبق أجار عادي",
+"بيئة مائلة",
+"دورق بيئة سائلة"
+],
+"answer": 0,
+"explain": "البيئة العميقة في أنابيب الأجار العميق تُستخدم لتحديد الحركة وحاجة الأكسجين.",
+"topic": "الأكسجين"
+},
+{
+"id": 110,
+"type": "mcq",
+"q": "أي مما يلي ليس من طرق توفير الظروف اللاهوائية المذكورة؟",
+"options": [
+"جهاز الجازباك",
+"التعقيم بالترشيح",
+"طريقة الفاسبار",
+"تنمية ميكروب هوائي في حيز مغلق"
+],
+"answer": 1,
+"explain": "الترشيح للتعقيم وليس لتوفير الظروف اللاهوائية.",
+"topic": "الأكسجين"
+},
+{
+"id": 111,
+"type": "tf",
+"q": "الميكروبات اللاهوائية تحتاج الأكسجين الجوي لإتمام التنفس.",
+"answer": false,
+"explain": "اللاهوائية تنمو بعيدًا عن الأكسجين، والهوائية هي التي تحتاجه.",
+"topic": "الأكسجين"
+},
+{
+"id": 112,
+"type": "mcq",
+"q": "الهوائي الإجباري يحتاج الأكسجين الجوي من أجل...",
+"options": [
+"تكوين الجراثيم",
+"تحلل النشا",
+"إنتاج الغاز",
+"إتمام التنفس والنمو"
+],
+"answer": 3,
+"explain": "الهوائي الإجباري يحتاج الأكسجين لإتمام التنفس والنمو.",
+"topic": "الأكسجين"
+},
+{
+"id": 113,
+"type": "mcq",
+"q": "الميكروب الذي ينمو عند السطح هو...",
+"options": [
+"Bacillus subtilis",
+"Clostridium sp.",
+"Lactobacillus sp.",
+"Escherichia coli"
+],
+"answer": 0,
+"explain": "B. subtilis هوائي إجباري فينمو عند السطح.",
+"topic": "الأكسجين"
+},
+{
+"id": 114,
+"type": "mcq",
+"q": "مادة التفاعل في اختبار تحلل النشا...",
+"options": [
+"الكازين",
+"النشا",
+"الجيلاتين",
+"اللاكتوز"
+],
+"answer": 1,
+"explain": "اختبار تحلل النشا مادة تفاعله النشا.",
+"topic": "الاختبارات"
+},
+{
+"id": 115,
+"type": "mcq",
+"q": "الإنزيم المسؤول عن تحلل النشا...",
+"options": [
+"الكازيز",
+"الليبز",
+"الأميليز",
+"الجيلاتينيز"
+],
+"answer": 2,
+"explain": "الأميليز (Amylase) هو إنزيم تحلل النشا.",
+"topic": "الاختبارات"
+},
+{
+"id": 116,
+"type": "mcq",
+"q": "الميكروب المستخدم في اختبار تحلل النشا...",
+"options": [
+"Pseudomonas sp.",
+"Escherichia coli",
+"Cytophaga sp.",
+"Bacillus subtilis"
+],
+"answer": 3,
+"explain": "اختبار تحلل النشا أُجري على B. subtilis.",
+"topic": "الاختبارات"
+},
+{
+"id": 117,
+"type": "mcq",
+"q": "في اختبار تحلل النشا تظهر النتيجة الموجبة...",
+"options": [
+"هالة رائقة حول المستعمرة المحللة بينما باقي الطبق أزرق بعد إضافة اليود",
+"لون أزرق مخضر بعد إضافة كبريتات النحاس",
+"إسالة غير رجعية للبيئة",
+"حلقة حمراء على سطح البيئة"
+],
+"answer": 0,
+"explain": "الهالة الرائقة حول المستعمرة مع بقاء الطبق أزرق هي النتيجة الموجبة.",
+"topic": "الاختبارات"
+},
+{
+"id": 118,
+"type": "mcq",
+"q": "الكاشف المضاف في اختبار تحلل النشا...",
+"options": [
+"كبريتات النحاس 20%",
+"اليود",
+"حمض الأوكساليك",
+"الصفرانين"
+],
+"answer": 1,
+"explain": "يُضاف اليود فيظهر باقي الطبق أزرق.",
+"topic": "الاختبارات"
+},
+{
+"id": 119,
+"type": "mcq",
+"q": "اختبار تحلل الكازين: الإنزيم هو...",
+"options": [
+"الأميليز",
+"الليبز",
+"الكازيز (Casease)",
+"السليلوليز"
+],
+"answer": 2,
+"explain": "الكازيز أو الكازينيز هو إنزيم تحلل الكازين.",
+"topic": "الاختبارات"
+},
+{
+"id": 120,
+"type": "mcq",
+"q": "النتيجة الموجبة في تحلل الكازين...",
+"options": [
+"لون أزرق مخضر حول المستعمرات",
+"تغير لون الدليل من الأحمر إلى الأصفر",
+"إسالة رجعية للبيئة",
+"هالة رائقة حول المستعمرة الميكروبية"
+],
+"answer": 3,
+"explain": "تحلل الكازين يظهر كهالة رائقة حول المستعمرة.",
+"topic": "الاختبارات"
+},
+{
+"id": 121,
+"type": "tf",
+"q": "Bacillus subtilis يحلل الكازين.",
+"answer": true,
+"explain": "B. subtilis هو ميكروب اختبار تحلل الكازين في المستند.",
+"topic": "الاختبارات"
+},
+{
+"id": 122,
+"type": "tf",
+"q": "الكازيز يحلل النشا.",
+"answer": false,
+"explain": "الكازيز يحلل الكازين، والأميليز هو الذي يحلل النشا.",
+"topic": "الاختبارات"
+},
+{
+"id": 123,
+"type": "mcq",
+"q": "الميكروب المستخدم في اختبار تحلل الدهون...",
+"options": [
+"Bacillus subtilis",
+"Escherichia coli",
+"Pseudomonas sp.",
+"Lactobacillus sp."
+],
+"answer": 2,
+"explain": "اختبار تحلل الدهون أُجري على Pseudomonas sp.",
+"topic": "الاختبارات"
+},
+{
+"id": 124,
+"type": "mcq",
+"q": "الكاشف في اختبار تحلل الدهون...",
+"options": [
+"اليود",
+"حمض الأوكساليك",
+"الصفرانين",
+"كبريتات النحاس 20%"
+],
+"answer": 3,
+"explain": "يُضاف 20% كبريتات النحاس في اختبار تحلل الدهون.",
+"topic": "الاختبارات"
+},
+{
+"id": 125,
+"type": "mcq",
+"q": "النتيجة الموجبة في تحلل الدهون...",
+"options": [
+"لون أزرق مخضر حول المستعمرات المحللة للدهون",
+"هالة رائقة بعد إضافة اليود",
+"إسالة الجيلاتين",
+"غاز داخل أنبوبة درهام"
+],
+"answer": 0,
+"explain": "اللون الأزرق المخضر حول المستعمرات هو النتيجة الموجبة.",
+"topic": "الاختبارات"
+},
+{
+"id": 126,
+"type": "mcq",
+"q": "اختبار إسالة الجيلاتين: الإنزيم هو...",
+"options": [
+"الأميليز",
+"الجيلاتينيز",
+"الكازيز",
+"الليبز"
+],
+"answer": 1,
+"explain": "الجيلاتينيز هو إنزيم إسالة الجيلاتين.",
+"topic": "الاختبارات"
+},
+{
+"id": 127,
+"type": "mcq",
+"q": "النتيجة الموجبة في إسالة الجيلاتين...",
+"options": [
+"حدوث إسالة رجعية لبيئة الجيلاتين",
+"ظهور لون أزرق مخضر",
+"حدوث إسالة غير رجعية لبيئة الجيلاتين",
+"ظهور هالة رائقة"
+],
+"answer": 2,
+"explain": "النتيجة الموجبة إسالة غير رجعية لبيئة الجيلاتين.",
+"topic": "الاختبارات"
+},
+{
+"id": 128,
+"type": "tf",
+"q": "إسالة الجيلاتين في الاختبار إسالة رجعية.",
+"answer": false,
+"explain": "الإسالة في اختبار الجيلاتين غير رجعية.",
+"topic": "الاختبارات"
+},
+{
+"id": 129,
+"type": "tf",
+"q": "الليبز يحلل الدهون والزيوت.",
+"answer": true,
+"explain": "الليبز إنزيم تحلل الدهون أو الزيوت.",
+"topic": "الاختبارات"
+},
+{
+"id": 130,
+"type": "mcq",
+"q": "في اختبار تخمر الكربوهيدرات باللاكتوز، النتيجة الموجبة...",
+"options": [
+"تغير لون الدليل من البنفسجي إلى الأصفر مع الغاز",
+"تغير لون الدليل من الأحمر إلى الأصفر مع تكوّن غاز داخل أنبوبة درهام",
+"ظهور لون أخضر معدني حول المستعمرات",
+"تكوّن حلقة حمراء على السطح"
+],
+"answer": 1,
+"explain": "الموجبة تغير الدليل من الأحمر إلى الأصفر مع غاز في أنبوبة درهام.",
+"topic": "الاختبارات"
+},
+{
+"id": 131,
+"type": "mcq",
+"q": "أنبوبة درهام تُستخدم للكشف عن...",
+"options": [
+"درجة الحموضة",
+"اللون الأخضر المعدني",
+"تكوّن الغاز",
+"حركة البكتيريا"
+],
+"answer": 2,
+"explain": "أنبوبة درهام تكشف عن تكوّن الغاز داخل الأنبوبة.",
+"topic": "الاختبارات"
+},
+{
+"id": 132,
+"type": "mcq",
+"q": "في اختبار تخمر الكربوهيدرات الميكروب المستخدم هو...",
+"options": [
+"Bacillus subtilis",
+"Pseudomonas sp.",
+"Clostridium thermocellum",
+"Escherichia coli"
+],
+"answer": 3,
+"explain": "اختبار تخمر الكربوهيدرات أُجري على E. coli.",
+"topic": "الاختبارات"
+},
+{
+"id": 133,
+"type": "mcq",
+"q": "تحلل السليلوز هوائيًا يقوم به...",
+"options": [
+"Cytophaga sp.",
+"Clostridium thermocellum",
+"Pseudomonas sp.",
+"Bacillus subtilis"
+],
+"answer": 0,
+"explain": "Cytophaga sp. هو المحلل الهوائي للسليلوز.",
+"topic": "الاختبارات"
+},
+{
+"id": 134,
+"type": "mcq",
+"q": "تحلل السليلوز لاهوائيًا يقوم به...",
+"options": [
+"Cytophaga sp.",
+"Clostridium thermocellum",
+"Lactobacillus sp.",
+"Escherichia coli"
+],
+"answer": 1,
+"explain": "Clostridium thermocellum هو المحلل اللاهوائي للسليلوز.",
+"topic": "الاختبارات"
+},
+{
+"id": 135,
+"type": "mcq",
+"q": "إنزيم تحلل السليلوز هو...",
+"options": [
+"الأميليز",
+"الليبز",
+"السليلوليز",
+"الجيلاتينيز"
+],
+"answer": 2,
+"explain": "السليلوليز هو إنزيم تحلل السليلوز.",
+"topic": "الاختبارات"
+},
+{
+"id": 136,
+"type": "mcq",
+"q": "نتيجة تحلل السليلوز...",
+"options": [
+"ظهور هالة رائقة حول المستعمرة",
+"لون أزرق مخضر حول المستعمرات",
+"تكوّن حلقة حمراء على السطح",
+"تهتك الورق وظهور بقع صفراء وبنية وسوداء عليه"
+],
+"answer": 3,
+"explain": "تحلل السليلوز يسبب تهتك الورق وبقعًا صفراء وبنية وسوداء.",
+"topic": "الاختبارات"
+},
+{
+"id": 137,
+"type": "tf",
+"q": "Clostridium thermocellum يحلل السليلوز لاهوائيًا.",
+"answer": true,
+"explain": "هو المحلل اللاهوائي للسليلوز في المستند.",
+"topic": "الاختبارات"
+},
+{
+"id": 138,
+"type": "tf",
+"q": "Cytophaga sp. يحلل السليلوز لاهوائيًا.",
+"answer": false,
+"explain": "Cytophaga sp. يحلل السليلوز هوائيًا.",
+"topic": "الاختبارات"
+},
+{
+"id": 139,
+"type": "mcq",
+"q": "أي الاختبارات التالية يقوم بها Pseudomonas sp. في المستند؟",
+"options": [
+"تحلل النشا",
+"تحلل الكازين",
+"تحلل الدهون",
+"إسالة الجيلاتين"
+],
+"answer": 2,
+"explain": "Pseudomonas sp. هو ميكروب اختبار تحلل الدهون.",
+"topic": "الاختبارات"
+},
+{
+"id": 140,
+"type": "mcq",
+"q": "أي مما يلي يقوم به Bacillus subtilis؟",
+"options": [
+"تحلل الدهون",
+"تحلل السليلوز",
+"إنتاج الإندول",
+"تحلل النشا والكازين وإسالة الجيلاتين"
+],
+"answer": 3,
+"explain": "B. subtilis هو ميكروب اختبارات النشا والكازين والجيلاتين.",
+"topic": "الاختبارات"
+},
+{
+"id": 141,
+"type": "tf",
+"q": "Pseudomonas sp. هو الميكروب المذكور في اختبار تحلل النشا.",
+"answer": false,
+"explain": "ميكروب تحلل النشا هو B. subtilis، وPseudomonas للدهون.",
+"topic": "الاختبارات"
+},
+{
+"id": 142,
+"type": "mcq",
+"q": "في اختبار تحلل النشا، سبب ظهور الهالة الرائقة هو...",
+"options": [
+"تحول الوسط إلى اللون الأصفر",
+"اختفاء النشا حول المستعمرة المحللة فيبقى باقي الطبق أزرق باليود",
+"تكوّن غاز داخل أنبوبة درهام",
+"تحلل البروتين وتكوّن الأمونيا"
+],
+"answer": 1,
+"explain": "المستعمرة تحلل النشا حولها فلا يتلون باليود، فيظهر كهالة رائقة.",
+"topic": "الاختبارات"
+},
+{
+"id": 143,
+"type": "tf",
+"q": "اختبار تحلل الكازين يحتاج إضافة كبريتات النحاس.",
+"answer": false,
+"explain": "كبريتات النحاس تخص اختبار تحلل الدهون.",
+"topic": "الاختبارات"
+},
+{
+"id": 144,
+"type": "mcq",
+"q": "أي اختبار يعتمد على ظهور لون أزرق مخضر؟",
+"options": [
+"تحلل النشا",
+"تحلل الكازين",
+"إسالة الجيلاتين",
+"تحلل الدهون"
+],
+"answer": 3,
+"explain": "اللون الأزرق المخضر بعد كبريتات النحاس هو دليل تحلل الدهون.",
+"topic": "الاختبارات"
+},
+{
+"id": 145,
+"type": "mcq",
+"q": "اختبار إسالة الجيلاتين أُجري على...",
+"options": [
+"Bacillus subtilis",
+"Pseudomonas sp.",
+"Escherichia coli",
+"Cytophaga sp."
+],
+"answer": 0,
+"explain": "المحلل في اختبار الجيلاتين هو B. subtilis.",
+"topic": "الاختبارات"
+},
+{
+"id": 146,
+"type": "tf",
+"q": "أنبوبة درهام تُستخدم في اختبار تخمر الكربوهيدرات.",
+"answer": true,
+"explain": "درهام تكشف عن الغاز المتكون أثناء التخمر.",
+"topic": "الاختبارات"
+},
+{
+"id": 147,
+"type": "mcq",
+"q": "الاختبار الاحتمالي لمجموعة القولون: مادة التفاعل...",
+"options": [
+"النشا",
+"الكازين",
+"سكر اللاكتوز",
+"الجيلاتين"
+],
+"answer": 2,
+"explain": "الاختبار الاحتمالي مادة تفاعله سكر اللاكتوز.",
+"topic": "القولون"
+},
+{
+"id": 148,
+"type": "mcq",
+"q": "النتيجة الموجبة في الاختبار الاحتمالي...",
+"options": [
+"تغير لون الدليل من الأحمر إلى الأصفر مع الغاز",
+"لون أخضر معدني حول المستعمرات",
+"حلقة حمراء على سطح البيئة",
+"تغير لون الدليل من البنفسجي إلى الأصفر مع تصاعد غاز داخل أنبوبة دورهام"
+],
+"answer": 3,
+"explain": "الموجبة تغير الدليل من البنفسجي إلى الأصفر مع غاز في أنبوبة دورهام.",
+"topic": "القولون"
+},
+{
+"id": 149,
+"type": "mcq",
+"q": "الاختبار التحقيقي: النتيجة الموجبة...",
+"options": [
+"لون أخضر معدني حول المستعمرات",
+"تغير اللون إلى الأصفر مع الغاز",
+"تكوّن حلقة حمراء على السطح",
+"تلوّن الورقة باللون الوردي"
+],
+"answer": 0,
+"explain": "الاختبار التحقيقي الموجب يظهر لونًا أخضر معدنيًا حول المستعمرات.",
+"topic": "القولون"
+},
+{
+"id": 150,
+"type": "mcq",
+"q": "النتيجة السالبة في الاختبار التحقيقي...",
+"options": [
+"ظهور لون أخضر معدني",
+"عدم حدوث امتصاص وعدم ظهور لون أخضر",
+"تصاعد غاز في أنبوبة دورهام",
+"تحول الوسط إلى الأحمر"
+],
+"answer": 1,
+"explain": "السالب في الاختبار التحقيقي لا امتصاص فيه ولا لون أخضر.",
+"topic": "القولون"
+},
+{
+"id": 151,
+"type": "mcq",
+"q": "اختبار الإندول: النتيجة الموجبة...",
+"options": [
+"تكوّن حلقة حمراء على السطح",
+"لون أخضر معدني حول المستعمرات",
+"تلوّن الورقة المبللة بحمض الأوكساليك باللون الوردي",
+"تحول الوسط من الأخضر إلى الأزرق"
+],
+"answer": 2,
+"explain": "الموجبة تلوّن الورقة المبللة بحمض الأوكساليك بالوردي.",
+"topic": "القولون"
+},
+{
+"id": 152,
+"type": "mcq",
+"q": "أهمية اختبار الإندول...",
+"options": [
+"الكشف عن حركة البكتيريا",
+"قياس درجة الحموضة",
+"تعقيم الوسط",
+"التفرقة بين أفراد مجموعة القولون"
+],
+"answer": 3,
+"explain": "الإندول يُستخدم للتفريق بين أفراد مجموعة القولون.",
+"topic": "القولون"
+},
+{
+"id": 153,
+"type": "mcq",
+"q": "اختبار أحمر الميثيل: النتيجة الموجبة...",
+"options": [
+"تحول لون البيئة من الأصفر إلى الأحمر",
+"تحول لون البيئة من الأحمر إلى الأصفر",
+"تحول اللون من الأخضر إلى الأزرق",
+"تحول اللون من البنفسجي إلى الأصفر"
+],
+"answer": 0,
+"explain": "الموجبة تحول لون البيئة من الأصفر إلى الأحمر.",
+"topic": "القولون"
+},
+{
+"id": 154,
+"type": "mcq",
+"q": "النتيجة السالبة في أحمر الميثيل...",
+"options": [
+"تحول اللون إلى الأحمر",
+"بقاء اللون الأصفر",
+"تكوّن حلقة حمراء على السطح",
+"ظهور لون أخضر معدني"
+],
+"answer": 1,
+"explain": "السالب في أحمر الميثيل يبقى لونه أصفر.",
+"topic": "القولون"
+},
+{
+"id": 155,
+"type": "mcq",
+"q": "اختبار فوجز وبروسكاور: النتيجة الموجبة...",
+"options": [
+"تحول اللون من الأصفر إلى الأحمر",
+"لون أخضر معدني حول المستعمرات",
+"تكوّن حلقة حمراء على السطح",
+"تلوّن الورقة بالوردي"
+],
+"answer": 2,
+"explain": "الموجبة تكوّن حلقة حمراء على سطح البيئة.",
+"topic": "القولون"
+},
+{
+"id": 156,
+"type": "mcq",
+"q": "الميكروب الموجب لاختبار فوجز وبروسكاور في المستند...",
+"options": [
+"Escherichia coli",
+"Bacillus subtilis",
+"Pseudomonas sp.",
+"Enterobacter aerogenes"
+],
+"answer": 3,
+"explain": "فوجز وبروسكاور أُجري على Enterobacter aerogenes وكان موجبًا.",
+"topic": "القولون"
+},
+{
+"id": 157,
+"type": "mcq",
+"q": "اختبار تمثيل السترات: النتيجة الموجبة...",
+"options": [
+"تحول لون البيئة من الأخضر إلى الأزرق",
+"تحول اللون من الأصفر إلى الأحمر",
+"تكوّن حلقة حمراء على السطح",
+"ظهور لون أخضر معدني"
+],
+"answer": 0,
+"explain": "الموجبة تحول لون البيئة من الأخضر إلى الأزرق.",
+"topic": "القولون"
+},
+{
+"id": 158,
+"type": "mcq",
+"q": "الميكروب الموجب لاختبار تمثيل السترات...",
+"options": [
+"Escherichia coli",
+"Enterobacter aerogenes",
+"Staphylococcus aureus",
+"Cytophaga sp."
+],
+"answer": 1,
+"explain": "تمثيل السترات أُجري على Enterobacter aerogenes وكان موجبًا.",
+"topic": "القولون"
+},
+{
+"id": 159,
+"type": "mcq",
+"q": "Escherichia coli في اختبارات IMViC...",
+"options": [
+"V-P حلقة حمراء وسترات أزرق",
+"إندول سالب وسترات موجب",
+"إندول وردي وأحمر ميثيل موجب (أحمر)",
+"أحمر ميثيل سالب وV-P موجب"
+],
+"answer": 2,
+"explain": "E. coli موجب للإندول وأحمر الميثيل.",
+"topic": "القولون"
+},
+{
+"id": 160,
+"type": "mcq",
+"q": "Enterobacter aerogenes في اختبارات IMViC...",
+"options": [
+"إندول وردي وأحمر ميثيل موجب",
+"إندول سالب وأحمر ميثيل موجب",
+"لون أخضر معدني حول المستعمرات",
+"V-P حلقة حمراء وسترات أزرق"
+],
+"answer": 3,
+"explain": "E. aerogenes موجب لـ V-P وتمثيل السترات.",
+"topic": "القولون"
+},
+{
+"id": 161,
+"type": "tf",
+"q": "Escherichia coli موجب لاختبار الإندول.",
+"answer": true,
+"explain": "الإندول موجب مع E. coli ويظهر ورديًا.",
+"topic": "القولون"
+},
+{
+"id": 162,
+"type": "tf",
+"q": "Enterobacter aerogenes موجب لاختبار الإندول.",
+"answer": false,
+"explain": "الإندول موجب مع E. coli، أما E. aerogenes فموجب في V-P والسترات.",
+"topic": "القولون"
+},
+{
+"id": 163,
+"type": "tf",
+"q": "Escherichia coli موجب لأحمر الميثيل.",
+"answer": true,
+"explain": "أحمر الميثيل موجب مع E. coli ويتحول للأحمر.",
+"topic": "القولون"
+},
+{
+"id": 164,
+"type": "tf",
+"q": "Enterobacter aerogenes موجب لأحمر الميثيل.",
+"answer": false,
+"explain": "أحمر الميثيل موجب مع E. coli فقط من الميكروبين المذكورين.",
+"topic": "القولون"
+},
+{
+"id": 165,
+"type": "tf",
+"q": "اختبار تمثيل السترات يعطي لونًا أزرق عند النتيجة الموجبة.",
+"answer": true,
+"explain": "الموجبة تحول لون البيئة من الأخضر إلى الأزرق.",
+"topic": "القولون"
+},
+{
+"id": 166,
+"type": "tf",
+"q": "اختبار فوجز وبروسكاور الموجب يظهر حلقة حمراء على السطح.",
+"answer": true,
+"explain": "الحلقة الحمراء على السطح هي دليل الموجبة.",
+"topic": "القولون"
+},
+{
+"id": 167,
+"type": "mcq",
+"q": "حروف IMViC تشير إلى...",
+"options": [
+"أربعة ميكروبات من مجموعة القولون",
+"أربع بيئات مختلفة",
+"Indole وMethyl Red وV-P وCitrate",
+"أربع صبغات مختلفة"
+],
+"answer": 2,
+"explain": "IMViC هي الأحرف الأولى لاختبارات الإندول وأحمر الميثيل وV-P والسترات.",
+"topic": "القولون"
+},
+{
+"id": 168,
+"type": "mcq",
+"q": "أي اختبار يعتمد على ورقة مبللة بحمض الأوكساليك؟",
+"options": [
+"أحمر الميثيل",
+"فوجز وبروسكاور",
+"تمثيل السترات",
+"الإندول"
+],
+"answer": 3,
+"explain": "اختبار الإندول هو الذي يستخدم الورقة المبللة بحمض الأوكساليك.",
+"topic": "القولون"
+},
+{
+"id": 169,
+"type": "mcq",
+"q": "لو جاء في السؤال «عينة مياه»، فالإجابة...",
+"options": [
+"الاختبار الاحتمالي",
+"الاختبار التحقيقي",
+"اختبار الإندول",
+"اختبار تمثيل السترات"
+],
+"answer": 0,
+"explain": "الملحوظة في المستند تنص أن «عينة مياه» إجابتها الاختبار الاحتمالي.",
+"topic": "القولون"
+},
+{
+"id": 170,
+"type": "mcq",
+"q": "أي اختبار يعطي لونًا ورديًا؟",
+"options": [
+"أحمر الميثيل",
+"الإندول",
+"تمثيل السترات",
+"الاختبار التحقيقي"
+],
+"answer": 1,
+"explain": "اللون الوردي يظهر في اختبار الإندول.",
+"topic": "القولون"
+},
+{
+"id": 171,
+"type": "tf",
+"q": "الاختبار التحقيقي يعتمد على ظهور لون أخضر معدني.",
+"answer": true,
+"explain": "اللون الأخضر المعدني حول المستعمرات هو دليل الموجبة.",
+"topic": "القولون"
+},
+{
+"id": 172,
+"type": "tf",
+"q": "اختبارات الإندول وأحمر الميثيل وV-P والسترات هدفها التفرقة بين أفراد مجموعة القولون.",
+"answer": true,
+"explain": "هذه أهمية الاختبارات الأربعة كما وردت في المستند.",
+"topic": "القولون"
+},
+{
+"id": 173,
+"type": "mcq",
+"q": "الاختبار الاحتمالي أُجري في المستند على...",
+"options": [
+"Escherichia coli",
+"Bacillus subtilis",
+"Pseudomonas sp.",
+"Staphylococcus aureus"
+],
+"answer": 0,
+"explain": "الاختبار الاحتمالي أُجري على E. coli.",
+"topic": "القولون"
+},
+{
+"id": 174,
+"type": "mcq",
+"q": "النتيجة السالبة لاختبار فوجز وبروسكاور...",
+"options": [
+"بقاء اللون الأصفر",
+"عدم تكوّن حلقة حمراء",
+"عدم حدوث امتصاص",
+"عدم تحلل الجيلاتين"
+],
+"answer": 1,
+"explain": "السالب في V-P لا تتكون فيه حلقة حمراء.",
+"topic": "القولون"
+},
+{
+"id": 175,
+"type": "tf",
+"q": "اختبار أحمر الميثيل يعطي لونًا أزرق عند النتيجة الموجبة.",
+"answer": false,
+"explain": "الموجبة في أحمر الميثيل حمراء وليست زرقاء؛ الأزرق في تمثيل السترات.",
+"topic": "القولون"
+},
+{
+"id": 176,
+"type": "mcq",
+"q": "اختبار تمثيل السترات أُجري على...",
+"options": [
+"Escherichia coli",
+"Bacillus subtilis",
+"Clostridium sp.",
+"Enterobacter aerogenes"
+],
+"answer": 3,
+"explain": "تمثيل السترات أُجري على Enterobacter aerogenes.",
+"topic": "القولون"
+},
+{
+"id": 177,
+"type": "mcq",
+"q": "اختبار التجبن يُجرى على بيئة...",
+"options": [
+"لبن عباد الشمس",
+"أجار النشا",
+"بيئة الجيلاتين",
+"بيئة السترات"
+],
+"answer": 0,
+"explain": "اختبار التجبن يُجرى على بيئة لبن عباد الشمس.",
+"topic": "التجبن"
+},
+{
+"id": 178,
+"type": "mcq",
+"q": "اللون المتعادل لبيئة لبن عباد الشمس...",
+"options": [
+"أحمر",
+"بنفسجي",
+"أزرق",
+"أصفر"
+],
+"answer": 1,
+"explain": "اللون المتعادل في لبن عباد الشمس بنفسجي.",
+"topic": "التجبن"
+},
+{
+"id": 179,
+"type": "mcq",
+"q": "التجبن الحامضي يظهر...",
+"options": [
+"من بنفسجي إلى أزرق",
+"من الأخضر إلى الأزرق",
+"من بنفسجي إلى أحمر",
+"من الأصفر إلى الأحمر"
+],
+"answer": 2,
+"explain": "التجبن الحامضي تغير اللون من بنفسجي إلى أحمر.",
+"topic": "التجبن"
+},
+{
+"id": 180,
+"type": "mcq",
+"q": "سبب التجبن الحامضي...",
+"options": [
+"تحلل البروتين وتكوّن الأمونيا",
+"إنتاج الغاز",
+"تحلل الدهون",
+"تخمر اللاكتوز إلى حمض اللاكتيك"
+],
+"answer": 3,
+"explain": "الحامضي سببه تخمر اللاكتوز إلى حمض اللاكتيك.",
+"topic": "التجبن"
+},
+{
+"id": 181,
+"type": "mcq",
+"q": "التجبن القلوي يظهر...",
+"options": [
+"من بنفسجي إلى أزرق",
+"من بنفسجي إلى أحمر",
+"من الأخضر إلى الأزرق",
+"من الأصفر إلى الأحمر"
+],
+"answer": 0,
+"explain": "التجبن القلوي تغير اللون من بنفسجي إلى أزرق.",
+"topic": "التجبن"
+},
+{
+"id": 182,
+"type": "mcq",
+"q": "سبب التجبن القلوي...",
+"options": [
+"تخمر اللاكتوز إلى حمض اللاكتيك",
+"تحلل البروتين وتكوّن الأمونيا",
+"إنتاج الغاز",
+"تحلل النشا"
+],
+"answer": 1,
+"explain": "القلوي سببه تحلل البروتين وتكوّن الأمونيا.",
+"topic": "التجبن"
+},
+{
+"id": 183,
+"type": "tf",
+"q": "التجبن القلوي ينتج عن تخمر اللاكتوز.",
+"answer": false,
+"explain": "تخمر اللاكتوز يعطي تجبنًا حامضيًا، والقلوي من تحلل البروتين.",
+"topic": "التجبن"
+},
+{
+"id": 184,
+"type": "tf",
+"q": "التجبن الحامضي يعطي لونًا أحمر.",
+"answer": true,
+"explain": "الحامضي يتحول من بنفسجي إلى أحمر.",
+"topic": "التجبن"
+},
+{
+"id": 185,
+"type": "tf",
+"q": "التجبن القلوي يعطي لونًا أزرق.",
+"answer": true,
+"explain": "القلوي يتحول من بنفسجي إلى أزرق.",
+"topic": "التجبن"
+},
+{
+"id": 186,
+"type": "tf",
+"q": "لون لبن عباد الشمس المتعادل أزرق.",
+"answer": false,
+"explain": "المتعادل بنفسجي، والأزرق هو التجبن القلوي.",
+"topic": "التجبن"
+},
+{
+"id": 187,
+"type": "tf",
+"q": "التجبن الحامضي ينتج عن تحلل البروتين.",
+"answer": false,
+"explain": "الحامضي من تخمر اللاكتوز، وتحرر الأمونيا يعطي تجبنًا قلويًا.",
+"topic": "التجبن"
+}
+];
+const ROUND = 20;
+const BEST_KEY = "micro_practical_quiz_best_v1";
+const SEEN_KEY = "micro_practical_quiz_seen_v1";
+const LETTERS = ["أ","ب","ج","د","هـ"];
+
+const $ = (id) => document.getElementById(id);
+
+const AR_D = "٠١٢٣٤٥٦٧٨٩";
+const PCT = "٪";
+function ar(n){ return String(n).replace(/[0-9]/g, d => AR_D[+d]); }
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+const LAT = /[A-Za-z][A-Za-z0-9._\-\/]*(?: [A-Za-z][A-Za-z0-9._\-\/]*)*/g;
+function fmt(s){
+  let out="", last=0, m;
+  LAT.lastIndex=0;
+  const t = String(s);
+  while((m=LAT.exec(t))){
+    out += esc(t.slice(last, m.index)) + '<bdi>' + esc(m[0]) + '</bdi>';
+    last = m.index + m[0].length;
+  }
+  out += esc(t.slice(last));
+  return out;
+}
+
+let run = null;
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+let memBest = null;
+function readBest(){
+  try{
+    const v = localStorage.getItem(BEST_KEY);
+    if(v !== null) return parseInt(v,10);
+  }catch(e){}
+  return memBest;
+}
+function writeBest(v){
+  memBest = v;
+  try{ localStorage.setItem(BEST_KEY, String(v)); }catch(e){}
+}
+
+function show(id){
+  ["home","quiz","result"].forEach(s=>$(s).classList.toggle("on", s===id));
+  $("footer").classList.toggle("hidden", id!=="quiz");
+  window.scrollTo(0,0);
+}
+
+function renderHome(){
+  const best = readBest();
+  $("statBank").textContent = ar(BANK.length);
+  $("statCount").textContent = ar(Math.min(ROUND, BANK.length));
+  $("statBest").textContent = best===null ? "لسه" : ar(best) + PCT;
+  show("home");
+}
+
+let memSeen = new Set();
+function loadSeen(){
+  try{
+    const v = localStorage.getItem(SEEN_KEY);
+    if(v) return new Set(JSON.parse(v));
+  }catch(e){}
+  return memSeen;
+}
+function saveSeen(set){
+  memSeen = set;
+  try{ localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(set))); }catch(e){}
+}
+
+function buildRound(){
+  const n = Math.min(ROUND, BANK.length);
+  const seen = loadSeen();
+  const unseen = shuffle(BANK.filter(q=>!seen.has(q.id)));
+  const rest = shuffle(BANK.filter(q=>seen.has(q.id)));
+  const picked = unseen.concat(rest).slice(0, n);
+  const nextSeen = new Set(seen);
+  picked.forEach(q=>nextSeen.add(q.id));
+  saveSeen(nextSeen);
+  return picked.map((q,i)=>{
+    const item = {id:i+1, type:q.type, q:q.q, explain:q.explain, topic:q.topic, chosen:null, correct:false, shownOptions:null, answerText:""};
+    if(q.type==="mcq"){
+      const opts = q.options.map((text,k)=>({text, ok:k===q.answer}));
+      shuffle(opts);
+      item.shownOptions = opts;
+      item.answerText = opts.filter(o=>o.ok)[0].text;
+    }else{
+      item.answerText = q.answer ? "صح" : "غلط";
+    }
+    return item;
+  });
+}
+
+function startQuiz(){
+  run = {items:buildRound(), idx:0, answered:0, correct:0, locked:false};
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const item = run.items[run.idx];
+  $("topicChip").textContent = item.topic;
+  $("counter").textContent = "سؤال " + ar(run.idx+1) + " من " + ar(run.items.length);
+  $("barFill").style.width = ((run.idx+1)/run.items.length*100) + "%";
+  $("qText").innerHTML = fmt(item.q);
+  $("feedback").classList.add("hidden");
+  $("feedback").classList.remove("ok");
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = (run.idx === run.items.length-1) ? "النتيجة" : "التالي";
+  run.locked = false;
+
+  const box = $("options");
+  box.innerHTML = "";
+  if(item.type==="mcq"){
+    item.shownOptions.forEach((o,k)=>{
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.type = "button";
+      b.dataset.k = String(k);
+      b.innerHTML = '<span class="badge">'+LETTERS[k]+'</span><span class="txt"></span><span class="mark"></span>';
+      b.querySelector(".txt").innerHTML = fmt(o.text);
+      b.addEventListener("click", ()=>answer(k));
+      box.appendChild(b);
+    });
+  }else{
+    [["صح",true],["غلط",false]].forEach((pair,k)=>{
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.type = "button";
+      b.dataset.k = String(k);
+      b.dataset.v = pair[1] ? "1" : "0";
+      b.innerHTML = '<span class="txt"></span><span class="mark"></span>';
+      b.querySelector(".txt").innerHTML = fmt(pair[0]);
+      b.addEventListener("click", ()=>answer(k));
+      box.appendChild(b);
+    });
+  }
+}
+
+function answer(k){
+  if(run.locked) return;
+  run.locked = true;
+  const item = run.items[run.idx];
+  const btns = Array.from($("options").children);
+  let chosenText = "";
+  let isRight = false;
+
+  if(item.type==="mcq"){
+    item.shownOptions.forEach((o,idx)=>{
+      const b = btns[idx];
+      b.disabled = true;
+      if(o.ok){
+        b.classList.add("correct");
+        b.querySelector(".mark").textContent = "✓";
+      }
+      if(idx===k && !o.ok){
+        b.classList.add("wrong");
+        b.querySelector(".mark").textContent = "✕";
+      }
+      if(idx!==k && !o.ok) b.classList.add("dim");
+    });
+    chosenText = item.shownOptions[k].text;
+    isRight = item.shownOptions[k].ok;
+  }else{
+    const chosenBool = (k===0);
+    const correctK = item.answerText === "صح" ? 0 : 1;
+    btns.forEach((b,idx)=>{
+      b.disabled = true;
+      if(idx===correctK){
+        b.classList.add("correct");
+        b.querySelector(".mark").textContent = "✓";
+      }
+      if(idx===k && idx!==correctK){
+        b.classList.add("wrong");
+        b.querySelector(".mark").textContent = "✕";
+      }
+      if(idx!==k && idx!==correctK) b.classList.add("dim");
+    });
+    chosenText = chosenBool ? "صح" : "غلط";
+    isRight = chosenBool === (item.answerText === "صح");
+  }
+
+  item.chosen = chosenText;
+  item.correct = isRight;
+  run.answered++;
+  if(isRight) run.correct++;
+
+  const fb = $("feedback");
+  fb.classList.remove("hidden");
+  fb.classList.toggle("ok", isRight);
+  $("fbTitle").textContent = isRight ? "صح" : "غلط";
+  if(isRight){
+    $("fbAns").textContent = "";
+    $("fbAns").classList.add("hidden");
+  }else{
+    $("fbAns").classList.remove("hidden");
+    $("fbAns").innerHTML = fmt("الإجابة الصحيحة: " + item.answerText);
+  }
+  $("fbExp").innerHTML = fmt(item.explain);
+  $("nextBtn").disabled = false;
+}
+
+function next(){
+  if(run.idx < run.items.length-1){
+    run.idx++;
+    renderQuestion();
+    window.scrollTo(0,0);
+  }else{
+    finish();
+  }
+}
+
+function finish(){
+  const total = run.answered;
+  if(total===0){ renderHome(); return; }
+  const completed = total === run.items.length;
+  const pct = Math.round(run.correct/total*100);
+  const prev = readBest();
+  const isBest = completed && (prev===null || pct>prev);
+  if(isBest) writeBest(pct);
+
+  $("scoreNum").textContent = ar(run.correct);
+  $("scoreOf").textContent = "من " + ar(total);
+  const left = total - run.correct;
+  if(left===0){
+    $("resLine").textContent = "إجابات صح: " + ar(run.correct) + " من " + ar(total) + " · مفيش ولا غلطة، كمل كده.";
+  }else{
+    $("resLine").textContent = "إجابات صح: " + ar(run.correct) + " من " + ar(total) + " · ارجع للمحاضرة الأول وبعدين جرب تاني";
+  }
+  const bestNow = readBest();
+  $("bestLine").textContent = isBest ? "دي أحسن نتيجة ليك لحد دلوقتي"
+    : (bestNow===null ? "" : "أحسن نتيجة ليك: " + ar(bestNow) + PCT);
+
+  const wrong = run.items.slice(0, run.answered).filter(it=>!it.correct);
+  const list = $("reviewList");
+  list.innerHTML = "";
+  if(wrong.length===0){
+    const p = document.createElement("div");
+    p.className = "empty";
+    p.textContent = "مفيش أخطاء تتعاود في الجولة دي.";
+    list.appendChild(p);
+  }else{
+    wrong.forEach(it=>{
+      const d = document.createElement("div");
+      d.className = "rev-item";
+      const chip = document.createElement("span");
+      chip.className = "rev-chip";
+      chip.textContent = it.topic;
+      const q = document.createElement("div");
+      q.className = "rev-q";
+      q.innerHTML = fmt(it.q);
+      const you = document.createElement("div");
+      you.className = "rev-line you";
+      you.innerHTML = fmt("إجابتك: " + it.chosen);
+      const right = document.createElement("div");
+      right.className = "rev-line right";
+      right.innerHTML = fmt("الصح: " + it.answerText);
+      const exp = document.createElement("div");
+      exp.className = "rev-exp";
+      exp.innerHTML = fmt(it.explain);
+      d.appendChild(chip); d.appendChild(q); d.appendChild(you); d.appendChild(right); d.appendChild(exp);
+      list.appendChild(d);
+    });
+  }
+
+  show("result");
+}
+
+$("startBtn").addEventListener("click", startQuiz);
+$("nextBtn").addEventListener("click", next);
+$("endBtn").addEventListener("click", ()=>{ if(run) finish(); else renderHome(); });
+$("retryBtn").addEventListener("click", startQuiz);
+$("homeBtn").addEventListener("click", renderHome);
+$("home").addEventListener("click", ()=>{});
+renderHome();
+</script>
+</body>
+</html>
