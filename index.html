@@ -2,7 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data: blob: https:; media-src 'self' file: blob: https://cdn.islamic.network; font-src 'self' file: data:; connect-src 'self' file: https://cdn.jsdelivr.net https://cdn.islamic.network;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data: blob: https:; media-src 'self' file: blob: https://cdn.islamic.network; font-src 'self' file: data:; connect-src 'self' file: https://cdn.jsdelivr.net https://cdn.islamic.network https://yuossefscop.github.io;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f6b4f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -427,6 +427,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
       </div>
       <div class="pticks" id="hPrayList"></div>
     </div>
+    <div id="updLine" style="display:none;margin:0 0 12px"></div>
     <div class="grid" id="hGrid"></div>
   </section>
 
@@ -679,6 +680,10 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
         التطبيق شغال أوفلاين للنصوص والأذكار والصوت المحمّل معه؛ تلاوة القرآن بتتحمّل من الإنترنت وقت السماع.
         مفيش أي بيانات شخصية بتطلع من تليفونك.
       </p>
+      <div class="row" id="updRow">
+        <div><div class="lab">تحديث</div><div class="hint" id="updHint">بنتأكد من النسخة الجديدة مرة في اليوم</div></div>
+        <button class="chip small" id="updBtn">اتأكد</button>
+      </div>
       <div class="row" id="bakRow">
         <div><div class="lab">نسخة احتياطية</div><div class="hint">ملف صغير فيه المفضلة والعلامة وآخر صفحة وعدّاد الصلوات وسجل الصيام والقراء والمؤذن</div></div>
         <div style="display:flex;gap:8px;flex:0 0 auto">
@@ -2475,6 +2480,52 @@ document.getElementById('bakFile').onchange = e => {
   r.onload = () => inlineNote(document.getElementById('bakRow'), backupImport(String(r.result)));
   r.readAsText(f);
 };
+
+
+/* ================= UPDATE CHECK ================= */
+const UPD_URL = 'https://yuossefscop.github.io/wird/version.json';
+function appVersionCode(){
+  try{ return (inApp() && typeof bridge.versionCode === 'function') ? bridge.versionCode() : 0; }catch(e){ return 0; }
+}
+function mb(n){ return Math.round((n || 0) / 1048576); }
+function showUpdateLine(v){
+  const box = document.getElementById('updLine');
+  if(!box) return;
+  box.style.display = 'block';
+  box.innerHTML = '<div class="card pad" style="display:flex;align-items:center;gap:10px;justify-content:space-between">' +
+    '<div><div class="lab" style="font-weight:700">فيه نسخة جديدة من وِرد</div>' +
+    '<div class="hint">' + v.versionName + ' · ' + mb(v.sizeBytes) + ' ميجا</div></div>' +
+    '<button class="chip small" id="updGo">تحديث</button></div>';
+  const b = document.getElementById('updGo');
+  if(b) b.onclick = () => { b.textContent = 'بينزل…'; try{ bridge.installUpdate(v.apkUrl); }catch(e){} };
+}
+function checkUpdate(manual){
+  const hint = document.getElementById('updHint'), btn = document.getElementById('updBtn');
+  if(!inApp()){
+    if(hint) hint.textContent = 'التحديث بيتثبت في نسخة الأندرويد. إنت هنا على أحدث نسخة من الموقع.';
+    if(btn) btn.style.display = 'none';
+    return;
+  }
+  const now = Date.now();
+  if(!manual && S.updAt && (now - S.updAt) < 86400000) return;
+  if(manual && hint) hint.textContent = 'بنتأكد…';
+  fetch(UPD_URL + '?t=' + now, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(v => {
+    S.updAt = now; save();
+    if(!v || !v.versionCode){ if(manual && hint) hint.textContent = 'مقدرتش أتأكد دلوقتي. جرّب تاني بعدين.'; return; }
+    const mine = appVersionCode();
+    if(v.versionCode > mine){
+      S.updAvail = v; save();
+      if(hint) hint.textContent = 'فيه نسخة جديدة ' + v.versionName + ' · ' + mb(v.sizeBytes) + ' ميجا';
+      if(btn){ btn.textContent = 'نزّل وثبّت'; btn.onclick = () => { btn.textContent = 'بينزل…'; try{ bridge.installUpdate(v.apkUrl); }catch(e){} }; }
+      showUpdateLine(v);
+    } else {
+      S.updAvail = null; save();
+      if(manual && hint) hint.textContent = 'إنت على آخر نسخة.';
+    }
+  }).catch(() => { if(manual && hint) hint.textContent = 'مقدرتش أتأكد دلوقتي. جرّب تاني بعدين.'; });
+}
+document.getElementById('updBtn').onclick = () => checkUpdate(true);
+setTimeout(() => { try{ checkUpdate(false); }catch(e){} }, 4000);
 
 let resetArmed = 0;
 document.getElementById('resetAll').onclick = (ev) => {
