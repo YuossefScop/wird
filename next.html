@@ -108,7 +108,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
   border:1px solid var(--mushaf-line);border-radius:50%;color:var(--mushaf-accent);
   font-family:"SansAr",sans-serif;font-size:.52em;vertical-align:middle;line-height:1
 }
-.mushaf .mline{white-space:nowrap;text-align:right;display:block}
+.mushaf .mline{white-space:nowrap;text-align:right;display:block;word-spacing:0.16em}
 #v-q #qStats{display:none}
 #v-q .mushafpage{background:#fbf7ea !important;border:2px solid #c8a656 !important;
   box-shadow:inset 0 0 0 5px #fbf7ea,inset 0 0 0 6px #ddc98d !important}
@@ -130,6 +130,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
   background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 6px;
   box-shadow:var(--shadow);gap:6px;margin:0}
 #v-q .qzoom button{min-width:38px;height:34px}
+#v-q .qzoom #qMinus,#v-q .qzoom #qPlus,#v-q .qzoom .lbl{display:none}
 #v-q .qzoom .lbl{min-width:44px;font-size:11px}
 #v-q #qDone{display:none}
 #v-q p.small{display:none}
@@ -1044,7 +1045,7 @@ function applyQZoom(){
   const m = document.getElementById('qText');
   const page = document.querySelector('.mushafpage');
   if(!m || !page) return;
-  const z = S.qzoom || 1;
+  const z = 1;
   if('zoom' in m.style){ m.style.zoom = z; } else { m.style.transform = 'scale(' + z + ')'; m.style.transformOrigin = 'top right'; }
   page.style.overflowX = 'auto';
   const lbl = document.getElementById('qZoomLbl');
