@@ -140,7 +140,13 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 #v-q .mushaffoot{display:none}
 #v-q .card.pad > div[style*="display:flex"]{display:none}
 #v-q .qhead{display:none}
-#v-q .mushafpage{height:calc(100vh - 132px)}
+body:has(#v-q.on) header{display:none}
+body:has(#v-q.on) main.wrap{padding-top:0 !important;margin-top:0 !important}
+#v-q .mushafpage{height:calc(100vh - 78px);margin-top:0 !important;border-radius:0 !important}
+#v-q .mushaf .mline{white-space:normal}
+#v-q .mushaf .mline .lt{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;width:100%}
+#v-q .mushaf .mline .w{white-space:nowrap;display:inline-block}
+
 body:has(#v-q.on) .credit{display:none}
 body:has(#v-q.on){overflow:hidden}
 #v-q .mushaf .mline{line-height:1.62}
@@ -1016,8 +1022,8 @@ function renderQuran(){
       if(ln.m !== undefined){ html += '<div class="basmala">' + BASMALA + '</div>'; return; }
       let line = '';
       (ln.t || []).forEach(tok => {
-        if(typeof tok === 'number') line += '<span class="num">' + fmtNum(tok) + '</span> ';
-        else line += tok + ' ';
+        if(typeof tok === 'number') line += '<span class="num">' + fmtNum(tok) + '</span>';
+        else line += '<span class="w">' + tok + '</span>';
       });
       html += '<div class="mline"><span class="lt">' + line + '</span></div>';
     });
@@ -1068,26 +1074,21 @@ function fitMushaf(){
   if(!page || !m) return;
   m.style.zoom = 1; m.style.transform = '';
   const cs = getComputedStyle(page);
-  const avail = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const lines = m.querySelectorAll('.mline .lt');
-  if(!lines.length || avail <= 40) return;
-  const measure = px => {
-    m.style.fontSize = px + 'px';
-    let w = 0;
-    for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; }
-    return w;
-  };
   const availH = Math.max(160, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-  const base = measure(20);
-  if(!base) return;
-  let size = 20 * avail / base;
-  const byH = availH / (lines.length * 1.62);
-  if(byH < size) size = byH;
-  size = Math.max(13, Math.min(34, size));
-  for(let k = 0; k < 8; k++){
-    if(measure(size) <= avail - 1) break;
-    size -= 0.5;
+  const lines = m.querySelectorAll('.mline .lt');
+  if(!lines.length) return;
+  const fits = px => {
+    m.style.fontSize = px + 'px';
+    for(const l of lines){ if(l.scrollWidth > l.clientWidth + 1) return false; }
+    return m.getBoundingClientRect().height <= availH + 1;
+  };
+  let lo = 11, hi = 40;
+  if(!fits(lo)){ m.style.fontSize = lo + 'px'; return; }
+  for(let k = 0; k < 12; k++){
+    const mid = (lo + hi) / 2;
+    if(fits(mid)) lo = mid; else hi = mid;
   }
+  m.style.fontSize = (Math.floor(lo * 100) / 100) + 'px';
 }
 window.addEventListener('resize', () => { fitMushaf(); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ fitMushaf(); }catch(e){} });
