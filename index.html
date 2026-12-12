@@ -868,14 +868,14 @@ const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآ
 /* ---- inline messages instead of blocking dialogs ---- */
 setTimeout(() => {
   const el = document.getElementById('creditNotif');
-  if(el && IN_APP) el.textContent = 'الإشعارات والأذان شغالين في التطبيق.';
+  if(el && inApp()) el.textContent = 'الإشعارات والأذان شغالين في التطبيق.';
 }, 0);
-const IN_APP = (function(){
+function inApp(){
   try{
     return (typeof bridge !== 'undefined') && !!bridge &&
       (typeof bridge.notificationsEnabled === 'function' || typeof bridge.setAdhan === 'function' || typeof bridge.testAdhan === 'function');
   }catch(e){ return false; }
-})();
+}
 function inlineNote(anchor, text){
   if(!anchor) return;
   const id = 'note-' + (anchor.id || Math.random().toString(36).slice(2));
@@ -2162,8 +2162,8 @@ function renderSettings(){
   document.getElementById('themeSel').value = S.theme;
   document.getElementById('wirdHint').textContent = 'الختمة في ' + fmtNum(Math.ceil(TOTAL_PAGES / S.wird)) + ' يوم';
   const webNotif = document.getElementById('webNotifBtn');
-  if(webNotif) webNotif.style.display = IN_APP ? 'none' : '';
-  if(webNotif && !IN_APP){
+  if(webNotif) webNotif.style.display = inApp() ? 'none' : '';
+  if(webNotif && !inApp()){
     const supported = ('Notification' in window);
     const state = supported ? Notification.permission : 'unsupported';
     webNotif.textContent = !supported ? 'المتصفح مش بيدعم الإشعارات'
