@@ -734,6 +734,19 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
     <div id="ngList"></div>
   </section>
 
+
+  <!-- ===== MOVING AYAT ===== -->
+  <section class="view" id="v-ay">
+    <div class="qhead"><div><h2 style="margin:0">آيات مؤثرة</h2><div class="muted">مقاطع من الآيات اللي بتبكي</div></div></div>
+    <div class="card pad" style="margin-bottom:12px">
+      <p class="small" style="margin:0;line-height:1.8">
+        آيات معروفة بالخشوع، بصوت الشيخ محمد صديق المنشاوي، كل مقطع آية كاملة من أولها.
+        دوس ▶ تسمعه، ودوس ⬇ تحمّله.
+      </p>
+    </div>
+    <div id="ayList"></div>
+  </section>
+
 </main>
 
 
@@ -852,7 +865,7 @@ const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآ
 
 /* ---------- tabs ---------- */
 function showTab(name){
-  const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s', l:'v-l', fav:'v-fav', sr:'v-sr', ib:'v-ib', ng:'v-ng'};
+  const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s', l:'v-l', fav:'v-fav', sr:'v-sr', ib:'v-ib', ng:'v-ng', ay:'v-ay'};
   const hl = ['h','az','q','f','s'].indexOf(name) >= 0 ? name : 'h';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === hl));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
@@ -868,6 +881,7 @@ function showTab(name){
   if(name === 'sr') renderSearch();
   if(name === 'ib') renderIbtihal();
   if(name === 'ng') renderNaghamat();
+  if(name === 'ay') renderMoving();
   window.scrollTo({top:0, behavior:'instant'});
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1799,6 +1813,46 @@ function tickAlerts(){
 setInterval(tickAlerts, 30000);
 setTimeout(tickAlerts, 5000);
 
+
+/* ================= MOVING AYAT ================= */
+const MOVING = [
+  {s: 59, a: 22, l:'هو الله الذي لا إله إلا هو عالم الغيب والشهادة'},
+  {s: 39, a: 53, l:'قل يا عبادي الذين أسرفوا على أنفسهم'},
+  {s: 12, a: 86, l:'إنما أشكو بثي وحزني إلى الله'},
+  {s: 56, a: 75, l:'فلا أقسم بمواقع النجوم'},
+  {s: 56, a: 88, l:'فأما إن كان من المقربين'},
+  {s: 75, a: 26, l:'كلا إذا بلغت التراقي'},
+  {s: 18, a: 10, l:'إذ أوى الفتية إلى الكهف'},
+  {s: 55, a: 13, l:'فبأي آلاء ربكما تكذبان'}
+];
+function ayUrl(item){
+  const v = V.filter(x => x[0] === item.s && x[1] === item.a)[0];
+  if(!v) return '';
+  return 'https://cdn.islamic.network/quran/audio/128/ar.minshawi/' + v[4] + '.mp3';
+}
+function renderMoving(){
+  const box = document.getElementById('ayList');
+  if(!box || box.dataset.built) return;
+  box.innerHTML = MOVING.map((x, i) => {
+    const u = ayUrl(x);
+    return '<div class="lrow"><div class="n">' + fmtNum(i + 1) + '</div>' +
+      '<div class="nm">' + x.l + '<div class="muted" style="font-size:11px;margin-top:2px">سورة ' + (NAMES[x.s] || '') + ' · آية ' + fmtNum(x.a) + '</div></div>' +
+      '<button data-ay-play="' + i + '">▶</button>' +
+      '<a href="' + u + '" download="wird-ayah-' + (i + 1) + '.mp3" style="text-decoration:none;color:var(--accent);font-size:17px;padding:6px">⬇</a></div>';
+  }).join('');
+  box.querySelectorAll('[data-ay-play]').forEach(b => b.onclick = () => {
+    const u = ayUrl(MOVING[+b.dataset.ayPlay]);
+    if(!u) return;
+    stopAudio();
+    audioEl = new Audio(u);
+    audioEl.play().catch(() => {});
+    document.querySelectorAll('#ayList button[data-ay-play]').forEach(x => x.textContent = '▶');
+    b.textContent = '⏸';
+    audioEl.onended = () => { b.textContent = '▶'; };
+  });
+  box.dataset.built = '1';
+}
+
 /* ================= TASBIH ================= */
 const DHIKR = ['سُبْحَانَ اللَّه','الْحَمْدُ لِلَّه','اللَّهُ أَكْبَر','لَا إِلَهَ إِلَّا اللَّه','أَسْتَغْفِرُ اللَّه','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّه','اللَّهُمَّ صَلِّ عَلَى مُحَمَّد'];
 function renderTasbih(){
@@ -1836,6 +1890,7 @@ const TILES = [
   {l:'المسبحة', i:'📿', bg:'#ffe9ee', go:()=>showTab('t')},
   {l:'مواقيت الصلاة', i:'🕌', bg:'#e8f6ec', go:()=>showTab('p')},
   {l:'الابتهالات', i:'🤲', bg:'#ffeef2', go:()=>showTab('ib')},
+  {l:'آيات مؤثرة', i:'💧', bg:'#e8f1fb', go:()=>showTab('ay')},
   {l:'نغمات', i:'🔔', bg:'#eef7e2', go:()=>showTab('ng')},
   {l:'التلاوات', i:'🎧', bg:'#e4f1ff', go:()=>showTab('l')},
   {l:'المفضلة', i:'⭐', bg:'#fff0d9', go:()=>showTab('fav')},
