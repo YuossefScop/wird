@@ -656,8 +656,8 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
     <div class="card pad" style="margin-bottom:12px">
       <p class="small" style="margin:0;line-height:1.8">
         هنا بنعرّفك بأعلام المبتهلين والمنشدين في الإذاعة المصرية، بكلامنا إحنا وبتاريخهم المعروف.
-        تسجيلاتهم نفسها مش منشورة في التطبيق، لأن حقوقها لسه محمية أو مش متأكدين منها،
-        فالزرار تحت بيفتح صفحتهم على موقع الإذاعة الرسمي وتسمعها من عندهم.
+        وتسجيلاتهم مش منشورة في التطبيق، لأن حقوقها لسه محمية أو مش متأكدين منها،
+        ومش هنحطها غير لما تكون مسموح لنا ننشرها.
       </p>
     </div>
     <div id="ibList"></div>
@@ -1353,7 +1353,6 @@ document.getElementById('lSearch').oninput = renderListen;
 
 
 /* ================= IBTIHALAT (bios only, outbound links) ================= */
-const IB_RADIO = 'https://misrquran.gov.eg/pioneers?tabId=57af2953-db80-4bcb-a8d3-ed7f6b19e14b';
 const IB = [
   {n:'نصر الدين طوبار', y:'١٩٢٠ – ١٩٨٦', p:'من مركز المنزلة بالدقهلية',
    b:'قارئ ومنشد، وأحد أعلام الإنشاد الديني في الإذاعة المصرية. عُرف بصوت قوي وأداء له طابعه الخاص في الابتهال والقصيدة الدينية، وله مدرسة يتعلم منها المبتهلون بعده.'},
@@ -1374,9 +1373,7 @@ function renderIbtihal(){
         '<span class="muted" style="font-size:12px">' + x.y + '</span>' +
       '</div>' +
       '<div class="dref" style="margin:0 0 6px">' + x.p + '</div>' +
-      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.8">' + x.b + '</p>' +
-      '<a class="btn ghost" style="display:inline-block;text-decoration:none;padding:8px 12px;font-size:13px" ' +
-        'href="' + IB_RADIO + '" target="_blank" rel="noopener">افتح المبتهلين على موقع الإذاعة ↗</a>' +
+      '<p style="margin:0;font-size:13.5px;line-height:1.8">' + x.b + '</p>' +
     '</div>').join('');
   box.dataset.built = '1';
 }
