@@ -1045,6 +1045,15 @@ function fitMushaf(){
     if(widest() <= avail - 1) break;
     size -= 0.5; m.style.fontSize = size + 'px';
   }
+  const wNow = widest();
+  if(wNow > 0 && wNow < avail * 0.96){
+    size = Math.min(32, size * (avail - 2) / wNow);
+    m.style.fontSize = size.toFixed(1) + 'px';
+    for(let k = 0; k < 14; k++){
+      if(widest() <= avail - 1) break;
+      size -= 0.3; m.style.fontSize = size.toFixed(1) + 'px';
+    }
+  }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ fitMushaf(); }catch(e){} });
