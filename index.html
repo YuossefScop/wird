@@ -1354,7 +1354,8 @@ function tjColourWord(ref, word, off){
   if(!inside.length) return '<span class="w">' + word + '</span>';
   let html = '', cur = a;
   inside.forEach(sp => {
-    const s0 = Math.max(sp[0], a), e0 = Math.min(sp[1], b);
+    const s0 = Math.max(sp[0], a, cur), e0 = Math.min(sp[1], b);
+    if(e0 <= s0) return;
     if(s0 > cur) html += word.slice(cur - a, s0 - a);
     html += '<span class="tj tj' + sp[2] + '">' + word.slice(s0 - a, e0 - a) + '</span>';
     cur = e0;
