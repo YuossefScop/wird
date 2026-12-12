@@ -864,6 +864,22 @@ function hijriOf(d){
 const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 
 /* ---------- tabs ---------- */
+
+/* ---- inline messages instead of blocking dialogs ---- */
+function inlineNote(anchor, text){
+  if(!anchor) return;
+  const id = 'note-' + (anchor.id || Math.random().toString(36).slice(2));
+  let el = document.getElementById(id);
+  if(!el){
+    el = document.createElement('div');
+    el.id = id;
+    el.className = 'muted';
+    el.style.cssText = 'font-size:12px;margin-top:6px;line-height:1.6';
+    anchor.parentNode.insertBefore(el, anchor.nextSibling);
+  }
+  el.textContent = text;
+  return el;
+}
 function showTab(name){
   const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s', l:'v-l', fav:'v-fav', sr:'v-sr', ib:'v-ib', ng:'v-ng', ay:'v-ay'};
   const hl = ['h','az','q','f','s'].indexOf(name) >= 0 ? name : 'h';
@@ -1035,19 +1051,26 @@ function renderPrayers(){
     S.pray[inp.dataset.p] = inp.checked; save(); pushSchedule(); renderPrayers();
   });
 }
-document.getElementById('pChangeCity').onclick = () => {
-  const names = CITIES.map(c => c[0]).concat(['موقعي الحالي']);
-  const pick = prompt('اكتب اسم المدينة من القايمة:\n' + names.join(' · '), S.city);
-  if(!pick) return;
-  if(pick.indexOf('موقعي') === 0){
-    if(bridge && bridge.getLocation){ bridge.getLocation(); }
-    else alert('خدمة الموقع متاحة في نسخة الأندرويد.');
-    return;
-  }
-  const c = CITIES.find(x => x[0] === pick.trim());
-  if(!c){ alert('المدينة مش في القايمة.'); return; }
-  S.city = c[0]; S.lat = c[1]; S.lon = c[2]; S.gps = false;
-  save(); renderPrayers(); renderSettings(); pushSchedule();
+document.getElementById('pChangeCity').onclick = (ev) => {
+  const btn = ev.currentTarget;
+  const box = inlineNote(btn, '');
+  box.style.marginTop = '8px';
+  box.innerHTML = '<select id="cityPick" style="width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-family:inherit">' +
+    CITIES.map(c => '<option' + (c[0] === S.city ? ' selected' : '') + '>' + c[0] + '</option>').join('') +
+    '<option>موقعي الحالي</option></select>';
+  document.getElementById('cityPick').onchange = (e) => {
+    const pick = e.target.value;
+    if(pick === 'موقعي الحالي'){
+      if(bridge && bridge.getLocation){ bridge.getLocation(); box.textContent = 'بنحدد موقعك…'; }
+      else box.textContent = 'خدمة الموقع متاحة في نسخة الأندرويد. اختار مدينة من القايمة.';
+      return;
+    }
+    const c = CITIES.find(x => x[0] === pick);
+    if(!c){ box.textContent = 'المدينة مش في القايمة.'; return; }
+    S.city = c[0]; S.lat = c[1]; S.lon = c[2]; S.gps = false;
+    save(); renderPrayers(); renderSettings(); pushSchedule();
+    box.textContent = 'اتغيرت لـ ' + c[0] + ' ✓';
+  };
 };
 window.setLocation = function(lat, lon){
   S.lat = lat; S.lon = lon; S.gps = true; S.city = 'موقعي الحالي';
@@ -1311,7 +1334,7 @@ window.addEventListener('resize', () => { fitMushaf(); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try{ fitMushaf(); }catch(e){} });
 document.getElementById('qDone').onclick = () => {
   qResetIfNeeded();
-  if(S.page >= TOTAL_PAGES){ alert('خلصت الختمة، تقبل الله 🤍'); return; }
+  if(S.page >= TOTAL_PAGES){ inlineNote(document.getElementById('qDone'), 'خلصت الختمة، تقبل الله 🤍'); return; }
   const t = todayStr();
   if(S.qLast !== t){
     const y = new Date(); y.setDate(y.getDate() - 1);
@@ -1323,11 +1346,22 @@ document.getElementById('qDone').onclick = () => {
   save(); renderQuran(); window.scrollTo({top:0, behavior:'smooth'});
 };
 document.getElementById('qPrev').onclick = () => { if(S.page > 1){ qPlaying = false; stopAudio(); S.page--; save(); renderQuran(); } };
-document.getElementById('qGo').onclick = () => {
-  const raw = prompt('رقم الصفحة (١ - ' + fmtNum(TOTAL_PAGES) + '):', S.page);
-  const n = parseInt(String(raw || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
-  if(n >= 1 && n <= TOTAL_PAGES){ S.page = n; save(); renderQuran(); }
+document.getElementById('qGo').onclick = (ev) => {
+  const btn = ev.currentTarget;
+  const box = inlineNote(btn, '');
+  box.innerHTML = '<input id="qGoIn" type="number" min="1" max="' + TOTAL_PAGES + '" value="' + S.page + '" ' +
+    'style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-family:inherit">';
+  const inp = document.getElementById('qGoIn');
+  const go = () => {
+    const n = parseInt(String(inp.value || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
+    if(n >= 1 && n <= TOTAL_PAGES){ S.page = n; save(); renderQuran(); box.textContent = 'صفحة ' + fmtNum(n); }
+    else box.textContent = 'من ١ إلى ' + fmtNum(TOTAL_PAGES);
+  };
+  inp.onchange = go;
+  inp.onkeydown = e => { if(e.key === 'Enter') go(); };
+  inp.focus();
 };
+
 
 let qPlaying = false, qIdx = 0;
 function qVersesNow(){ return pageVerses(Math.min(S.page, TOTAL_PAGES)); }
@@ -1770,6 +1804,8 @@ function notifyMe(title, body){
   }catch(e){}
 }
 function playAdhanWeb(){
+  // in the Android build the native alarm plays the full adhan, so do not double up
+  if(typeof bridge !== 'undefined' && bridge && bridge.testAdhan) return;
   try{ const a = new Audio(ADHAN_WEB); a.play().catch(() => {}); }catch(e){}
 }
 function showPrayCheck(k){
@@ -2096,8 +2132,8 @@ function renderSettings(){
   ar.onchange = () => { S.adhan.reciter = ar.value; save(); pushAdhan(); };
   const ta = document.getElementById('testAdhan');
   ta.onclick = () => {
-    if(bridge && bridge.testAdhan) bridge.testAdhan();
-    else alert('صوت الأذان شغال في نسخة الأندرويد.');
+    if(bridge && bridge.testAdhan){ bridge.testAdhan(); inlineNote(ta, 'بيتشغل دلوقتي…'); }
+    else { inlineNote(ta, 'الأذان الكامل بيشتغل في نسخة الأندرويد. هنا في المتصفح الأذان بيشتغل في وقته بس.'); }
   };
   const sc = document.getElementById('sceneOn');
   sc.checked = !!S.scene;
@@ -2149,8 +2185,15 @@ function renderSettings(){
 }
 document.getElementById('wirdSize').onchange = e => { S.wird = +e.target.value; save(); renderSettings(); };
 document.getElementById('themeSel').onchange = e => { S.theme = e.target.value; save(); applyTheme(); };
-document.getElementById('resetAll').onclick = () => {
-  if(!confirm('هتمسح كل التقدم والأذكار والتسبيح. متأكد؟')) return;
+let resetArmed = 0;
+document.getElementById('resetAll').onclick = (ev) => {
+  const btn = ev.currentTarget;
+  if(Date.now() - resetArmed > 4000){
+    resetArmed = Date.now();
+    inlineNote(btn, 'ده هيمسح كل التقدم والأذكار والتسبيح. دوس تاني في ٤ ثواني لو متأكد.');
+    return;
+  }
+  resetArmed = 0;
   S = defState(); save(); boot();
 };
 
