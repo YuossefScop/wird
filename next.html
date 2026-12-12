@@ -1031,6 +1031,7 @@ document.getElementById('qPlus').onclick = () => setQZoom(1);
 function fitMushaf(){
   const page = document.querySelector('.mushafpage'), m = document.getElementById('qText');
   if(!page || !m) return;
+  m.style.zoom = 1; m.style.transform = '';
   const cs = getComputedStyle(page);
   const avail = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const lines = m.querySelectorAll('.mline .lt');
