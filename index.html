@@ -143,7 +143,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 #v-q .qhead{display:none}
 body:has(#v-q.on) header{display:none}
 body:has(#v-q.on) main.wrap{padding-top:0 !important;margin-top:0 !important}
-#v-q .mushafpage{height:calc(100vh - 78px);margin-top:0 !important;border-radius:0 !important}
+#v-q .mushafpage{height:calc(100vh - 78px);margin-top:0 !important;border-radius:0 !important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #v-q .mushaf .mline{white-space:nowrap}
 #v-q .mushaf .mline .lt{display:block;width:100%;text-align:right}
 #v-q .mushaf .mline .w{white-space:nowrap}
@@ -909,6 +909,22 @@ function showTab(name){
   window.scrollTo({top:0, behavior:'instant'});
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+/* ================= BACK (browser back and the Android back button) ================= */
+window.wirdBack = function(){
+  const tf = document.getElementById('tfSheet'), qs = document.getElementById('qSheet');
+  if(tf && tf.classList.contains('on')){ tf.classList.remove('on'); return 'handled'; }
+  if(qs && qs.classList.contains('on')){ qs.classList.remove('on'); return 'handled'; }
+  const on = document.querySelector('.view.on');
+  if(on && on.id === 'v-azlist'){ showTab('az'); return 'handled'; }
+  if(on && on.id !== 'v-h'){ showTab('h'); return 'handled'; }
+  return 'exit';
+};
+history.pushState({wird:1}, '');
+window.addEventListener('popstate', () => {
+  const r = window.wirdBack();
+  if(r !== 'exit') history.pushState({wird:1}, '');
+});
+
 
 /* ================= ADHKAR ================= */
 const SEC = {
@@ -1176,6 +1192,38 @@ function stopAudio(){
   if(b) b.textContent = '▶ استمع للصفحة';
   document.querySelectorAll('.playbtn.on').forEach(x => { x.classList.remove('on'); x.textContent = '▶'; });
 }
+function clipNote(sel, msg){
+  const box = document.querySelector(sel);
+  if(!box) return;
+  const id = 'clipNote-' + sel.replace(/[^a-z0-9]/gi, '');
+  let el = document.getElementById(id);
+  if(!el){
+    el = document.createElement('div');
+    el.id = id; el.className = 'muted';
+    el.style.cssText = 'font-size:12px;margin:0 4px 8px;line-height:1.7';
+    box.parentNode.insertBefore(el, box);
+  }
+  el.textContent = msg || '';
+  el.style.display = msg ? '' : 'none';
+}
+function toggleClip(btn, src, boxSel, sel){
+  const wasThis = (audioEl && audioEl.__clip === src && !audioEl.paused);
+  stopAudio();
+  document.querySelectorAll(boxSel + ' ' + sel).forEach(x => x.textContent = '\u25b6');
+  clipNote(boxSel, '');
+  if(wasThis) return;
+  const a = new Audio(src);
+  a.__clip = src;
+  audioEl = a;
+  btn.textContent = '\u23f8';
+  a.onended = () => { btn.textContent = '\u25b6'; };
+  a.onerror = () => { btn.textContent = '\u25b6'; clipNote(boxSel, '\u0627\u0644\u0645\u0642\u0637\u0639 \u0645\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a. \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.'); };
+  const pr = a.play();
+  if(pr && pr.catch) pr.catch(err => {
+    btn.textContent = '\u25b6';
+    if(!err || err.name !== 'NotAllowedError') clipNote(boxSel, '\u0627\u0644\u0645\u0642\u0637\u0639 \u0645\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a. \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.');
+  });
+}
 const REMOTE_AUDIO = rel => 'https://audio.opendua.org/hisn/v0.0.3/' + String(rel).split('/').pop();
 function playUrl(url, onEnd, retryRemote){
   stopAudio();
@@ -1307,35 +1355,49 @@ function fitMushaf(){
   const availH = Math.max(160, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
   const lines = m.querySelectorAll('.mline .lt');
   if(!lines.length || availW <= 40) return;
-  m.style.wordSpacing = '0px';
   const widest = () => { let w = 0; for(const l of lines){ const x = l.scrollWidth; if(x > w) w = x; } return w; };
-  const fitsW = px => { m.style.fontSize = px + 'px'; return widest() <= availW + 1; };
-  let lo = 11, hi = 44;
-  if(!fitsW(lo)){ m.style.fontSize = lo + 'px'; }
-  else {
-    for(let k = 0; k < 14; k++){ const mid = (lo + hi) / 2; if(fitsW(mid)) lo = mid; else hi = mid; }
-    m.style.fontSize = (Math.floor(lo * 100) / 100) + 'px';
-  }
-  let best = null, bestW = -1;
-  for(const l of lines){ const x = l.scrollWidth; if(x > bestW){ bestW = x; best = l; } }
-  const nWords = best ? best.querySelectorAll('.w, .num').length : 0;
-  let ws = nWords > 1 ? (availW - bestW) / (nWords - 1) : 0;
-  const cap = parseFloat(m.style.fontSize) * 0.16;
-  if(ws > cap) ws = cap;
-  if(ws < 0) ws = 0;
-  m.style.wordSpacing = ws + 'px';
-  let guard = 0;
-  while(widest() > availW + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
-  const fs = parseFloat(m.style.fontSize) || 20;
-  let L = fs * 1.55;
-  m.style.setProperty('--mlh', L + 'px');
-  for(let k = 0; k < 6; k++){
-    const h = m.getBoundingClientRect().height;
-    if(!h) break;
-    if(Math.abs(availH - h) < 1.5) break;
-    L = L * (availH / h);
-    if(L < fs * 1.08) L = fs * 1.08;
+  const fitWidth = cap => {
+    m.style.wordSpacing = '0px';
+    const fitsW = px => { m.style.fontSize = px + 'px'; return widest() <= availW + 1; };
+    let lo = 11, hi = cap;
+    if(hi < lo) hi = lo;
+    if(!fitsW(lo)){ m.style.fontSize = lo + 'px'; }
+    else {
+      for(let k = 0; k < 14; k++){ const mid = (lo + hi) / 2; if(fitsW(mid)) lo = mid; else hi = mid; }
+      m.style.fontSize = (Math.floor(lo * 100) / 100) + 'px';
+    }
+  };
+  const stretch = () => {
+    let best = null, bestW = -1;
+    for(const l of lines){ const x = l.scrollWidth; if(x > bestW){ bestW = x; best = l; } }
+    const nWords = best ? best.querySelectorAll('.w, .num').length : 0;
+    let ws = nWords > 1 ? (availW - bestW) / (nWords - 1) : 0;
+    const cap = parseFloat(m.style.fontSize) * 0.16;
+    if(ws > cap) ws = cap;
+    if(ws < 0) ws = 0;
+    m.style.wordSpacing = ws + 'px';
+    let guard = 0;
+    while(widest() > availW + 1 && guard++ < 20){ ws -= 0.25; if(ws < 0) ws = 0; m.style.wordSpacing = ws + 'px'; }
+    const fs = parseFloat(m.style.fontSize) || 20;
+    let L = fs * 1.55;
     m.style.setProperty('--mlh', L + 'px');
+    for(let k = 0; k < 6; k++){
+      const h = m.getBoundingClientRect().height;
+      if(!h) break;
+      if(Math.abs(availH - h) < 1.5) break;
+      L = L * (availH / h);
+      if(L < fs * 1.08) L = fs * 1.08;
+      m.style.setProperty('--mlh', L + 'px');
+    }
+  };
+  let cap = 44;
+  fitWidth(cap); stretch();
+  let guard = 0;
+  while(m.getBoundingClientRect().height > availH + 2 && guard++ < 9){
+    const fs = parseFloat(m.style.fontSize) || 20;
+    if(fs <= 12) break;
+    cap = fs * 0.86;
+    fitWidth(cap); stretch();
   }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
@@ -1474,10 +1536,16 @@ function lAyah(){
     if(LQ.i < LQ.list.length - 1){ LQ.i++; lAyah(); }
     else { LQ.playing = false; audioKey = null; lPaint(); }
   };
-  audioEl.onerror = () => { LQ.playing = false; lPaint(); };
+  audioEl.onerror = () => {
+    LQ.playing = false; lPaint();
+    clipNote('#lList', 'التلاوة محتاجة إنترنت. اتأكد من الاتصال وجرّب تاني.');
+  };
   const pr = audioEl.play();
-  if(pr && pr.catch) pr.catch(() => { LQ.playing = false; lPaint(); });
-  audioKey = 'listen'; LQ.playing = true; lPaint();
+  if(pr && pr.catch) pr.catch(err => {
+    LQ.playing = false; lPaint();
+    if(!err || err.name !== 'NotAllowedError') clipNote('#lList', 'التلاوة محتاجة إنترنت. اتأكد من الاتصال وجرّب تاني.');
+  });
+  audioKey = 'listen'; LQ.playing = true; lPaint(); clipNote('#lList', '');
 }
 function lStart(){
   LQ.list = lItems(LQ.surahs[LQ.s] || 1); LQ.i = 0; lAyah();
@@ -1620,17 +1688,7 @@ function renderIbtihal(){
     '</div>').join('');
   box.innerHTML = html;
   box.querySelectorAll('[data-ib-play]').forEach(b => b.onclick = () => {
-    const f = b.dataset.ibPlay;
-    const wasPlaying = (audioEl && audioEl.__ibf === f && !audioEl.paused);
-    stopAudio();
-    box.querySelectorAll('[data-ib-play]').forEach(x => x.textContent = '▶');
-    if(wasPlaying) return;
-    const a = new Audio('ibtihat/' + f);
-    a.__ibf = f;
-    audioEl = a;
-    a.play().catch(() => {});
-    b.textContent = '⏸';
-    a.onended = () => { b.textContent = '▶'; };
+    toggleClip(b, 'ibtihat/' + b.dataset.ibPlay, '#ibList', 'button[data-ib-play]');
   });
   box.dataset.built = '1';
 }
@@ -1830,15 +1888,9 @@ function renderNaghamat(){
       '<a href="' + u + '" download="wird-naghama-' + (i + 1) + '.mp3" style="text-decoration:none;color:var(--accent);font-size:17px;padding:6px">⬇</a></div>';
   }).join('');
   box.querySelectorAll('[data-ng-play]').forEach(b => b.onclick = () => {
-    const it = NAGHAMAT[+b.dataset.ngPlay];
-    const u = ngUrl(it);
+    const u = ngUrl(NAGHAMAT[+b.dataset.ngPlay]);
     if(!u) return;
-    stopAudio();
-    audioEl = new Audio(u);
-    audioEl.play().catch(() => {});
-    document.querySelectorAll('#ngList button[data-ng-play]').forEach(x => x.textContent = '▶');
-    b.textContent = '⏸';
-    audioEl.onended = () => { b.textContent = '▶'; };
+    toggleClip(b, u, '#ngList', 'button[data-ng-play]');
   });
   box.dataset.built = '1';
 }
@@ -1930,12 +1982,7 @@ function renderMoving(){
   box.querySelectorAll('[data-ay-play]').forEach(b => b.onclick = () => {
     const u = ayUrl(MOVING[+b.dataset.ayPlay]);
     if(!u) return;
-    stopAudio();
-    audioEl = new Audio(u);
-    audioEl.play().catch(() => {});
-    document.querySelectorAll('#ayList button[data-ay-play]').forEach(x => x.textContent = '▶');
-    b.textContent = '⏸';
-    audioEl.onended = () => { b.textContent = '▶'; };
+    toggleClip(b, u, '#ayList', 'button[data-ay-play]');
   });
   box.dataset.built = '1';
 }
