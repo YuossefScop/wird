@@ -1706,7 +1706,8 @@ let repeat = {mode:'off', target:'ayah', done:0};
 function repeatBadge(){
   const b = document.getElementById('lpRepeat');
   if(!b) return;
-  b.textContent = repeat.mode === 'off' ? '🔁' : (repeat.mode === 'loop' ? '🔁∞' : '🔁' + repeat.mode);
+  const arn = {'1':'١','3':'٣','5':'٥'};
+  b.textContent = repeat.mode === 'off' ? '🔁' : (repeat.mode === 'loop' ? '🔁∞' : '🔁' + (arn[repeat.mode] || repeat.mode));
 }
 function repeatTargetList(t){
   if(t === 'page'){ LQ.list = pageVerses(Math.min(S.page, TOTAL_PAGES)); LQ.i = 0; }
@@ -1728,7 +1729,7 @@ function repeatEnded(){
 function repeatStatus(){
   if(repeat.mode === 'off') return 'التكرار مقفول.';
   const tn = {ayah:'الآية', page:'الصفحة', surah:'السورة'}[repeat.target];
-  const mn = repeat.mode === 'loop' ? 'على طول' : (repeat.mode + ' مرة');
+  const mn = {'1':'مرة واحدة','3':'٣ مرات','5':'٥ مرات','loop':'على طول'}[repeat.mode] || repeat.mode;
   return 'بيكرر ' + tn + ' ' + mn + '.';
 }
 function openRepeatSheet(){
