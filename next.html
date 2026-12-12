@@ -117,7 +117,12 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 #v-q .mushaf .basmala{color:#6b5a35 !important}
 #v-q .mushaf .num{border:1.5px solid #c8a656 !important;color:#8a6a2a !important;background:#fdf6e2 !important;
   box-shadow:0 0 0 2px #fbf7ea,0 0 0 3px #e0cb95}
-#v-q .mushafpage::before,#v-q .mushafpage::after{width:34px;height:34px;border-color:#c8a656;opacity:.9;border-width:3px}
+#v-q .mushafpage::before,#v-q .mushafpage::after{display:none}
+#v-q .mushafpage .corner{position:absolute;width:26px;height:26px;border:3px solid #c8a656;border-radius:4px;pointer-events:none}
+#v-q .mushafpage .c1{top:6px;right:6px;border-left:0;border-bottom:0}
+#v-q .mushafpage .c2{top:6px;left:6px;border-right:0;border-bottom:0}
+#v-q .mushafpage .c3{bottom:6px;right:6px;border-left:0;border-top:0}
+#v-q .mushafpage .c4{bottom:6px;left:6px;border-right:0;border-top:0}
 #v-q .card.pad{border:0;box-shadow:none;background:transparent;padding:0;margin:0;border-radius:0}
 #v-q .mushafpage{margin:0 -14px;border-radius:0;border-left:0;border-right:0;padding:8px 10px;
   box-shadow:none;height:calc(100vh - 168px);min-height:0}
@@ -427,7 +432,7 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
       <div class="bar"><i id="qBar" style="width:0%"></i></div>
     </div>
     <div class="card pad">
-      <div class="mushafpage"><div class="mushaf" id="qText"></div></div>
+      <div class="mushafpage"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><div class="mushaf" id="qText"></div></div>
       <div class="qzoom">
         <button id="qMinus">أ−</button>
         <span class="lbl" id="qZoomLbl">100٪</span>
