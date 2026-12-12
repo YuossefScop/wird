@@ -649,6 +649,20 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
     </div>
   </section>
 
+
+  <!-- ===== IBTIHALAT ===== -->
+  <section class="view" id="v-ib">
+    <div class="qhead"><div><h2 style="margin:0">الابتهالات</h2><div class="muted">أعلام الإنشاد الديني في الإذاعة المصرية</div></div></div>
+    <div class="card pad" style="margin-bottom:12px">
+      <p class="small" style="margin:0;line-height:1.8">
+        هنا بنعرّفك بأعلام المبتهلين والمنشدين في الإذاعة المصرية، بكلامنا إحنا وبتاريخهم المعروف.
+        تسجيلاتهم نفسها مش منشورة في التطبيق، لأن حقوقها لسه محمية أو مش متأكدين منها،
+        فالزرار تحت بيفتح صفحتهم على موقع الإذاعة الرسمي وتسمعها من عندهم.
+      </p>
+    </div>
+    <div id="ibList"></div>
+  </section>
+
 </main>
 
 
@@ -766,7 +780,7 @@ const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآ
 
 /* ---------- tabs ---------- */
 function showTab(name){
-  const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s', l:'v-l', fav:'v-fav', sr:'v-sr'};
+  const map = {h:'v-h', f:'v-f', az:'v-az', p:'v-p', q:'v-q', t:'v-t', s:'v-s', l:'v-l', fav:'v-fav', sr:'v-sr', ib:'v-ib'};
   const hl = ['h','az','q','f','s'].indexOf(name) >= 0 ? name : 'h';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === hl));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
@@ -780,6 +794,7 @@ function showTab(name){
   if(name === 'l') renderListen();
   if(name === 'fav') renderFav();
   if(name === 'sr') renderSearch();
+  if(name === 'ib') renderIbtihal();
   window.scrollTo({top:0, behavior:'instant'});
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1336,6 +1351,36 @@ document.getElementById('lpPrev').onclick = lPrev;
 document.getElementById('lpStar').onclick = () => { const n = LQ.surahs[LQ.s]; if(n) toggleFav(n); };
 document.getElementById('lSearch').oninput = renderListen;
 
+
+/* ================= IBTIHALAT (bios only, outbound links) ================= */
+const IB_RADIO = 'https://misrquran.gov.eg/pioneers?tabId=57af2953-db80-4bcb-a8d3-ed7f6b19e14b';
+const IB = [
+  {n:'نصر الدين طوبار', y:'١٩٢٠ – ١٩٨٦', p:'من مركز المنزلة بالدقهلية',
+   b:'قارئ ومنشد، وأحد أعلام الإنشاد الديني في الإذاعة المصرية. عُرف بصوت قوي وأداء له طابعه الخاص في الابتهال والقصيدة الدينية، وله مدرسة يتعلم منها المبتهلون بعده.'},
+  {n:'سيد النقشبندي', y:'١٩٢٠ – ١٩٧٦', p:'من الدقهلية',
+   b:'قارئ ومدّاح، ويُلقب بإمام المدّاحين. صوته من أشهر ما أُذيع في الإذاعة المصرية، وربط بين التلاوة والمدح والابتهال في أداء واحد.'},
+  {n:'محمد الطوخي', y:'١٩٢٢ – ٢٠٠٩', p:'من قرية سنتريس بالمنوفية',
+   b:'لُقب بكروان الإذاعة المصرية وبشيخ المبتهلين. جمع بين التلاوة والإنشاد الديني، وله في التواشيح والابتهالات أثر واضح على من جاء بعده.'},
+  {n:'عبد التواب البساتيني', y:'مواليد ١٩٤٦', p:'من قرية البساتين ببني سويف',
+   b:'حفظ القرآن في سن مبكرة، وتتلمذ على أيدي كبار المبتهلين في عصره، ثم التحق بالإذاعة مبتهلًا وله في القصيدة الدينية حضور معروف.'}
+];
+function renderIbtihal(){
+  const box = document.getElementById('ibList');
+  if(!box || box.dataset.built) return;
+  box.innerHTML = IB.map(x =>
+    '<div class="card pad" style="margin-bottom:10px">' +
+      '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px">' +
+        '<h2 style="margin:0;font-size:17px">' + x.n + '</h2>' +
+        '<span class="muted" style="font-size:12px">' + x.y + '</span>' +
+      '</div>' +
+      '<div class="dref" style="margin:0 0 6px">' + x.p + '</div>' +
+      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.8">' + x.b + '</p>' +
+      '<a class="btn ghost" style="display:inline-block;text-decoration:none;padding:8px 12px;font-size:13px" ' +
+        'href="' + IB_RADIO + '" target="_blank" rel="noopener">تسجيلاته على موقع الإذاعة ↗</a>' +
+    '</div>').join('');
+  box.dataset.built = '1';
+}
+
 /* ================= TASBIH ================= */
 const DHIKR = ['سُبْحَانَ اللَّه','الْحَمْدُ لِلَّه','اللَّهُ أَكْبَر','لَا إِلَهَ إِلَّا اللَّه','أَسْتَغْفِرُ اللَّه','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّه','اللَّهُمَّ صَلِّ عَلَى مُحَمَّد'];
 function renderTasbih(){
@@ -1372,6 +1417,7 @@ const TILES = [
   {l:'الصيام والتقويم', i:'🗓️', bg:'#e3f5f6', go:()=>showTab('f')},
   {l:'المسبحة', i:'📿', bg:'#ffe9ee', go:()=>showTab('t')},
   {l:'مواقيت الصلاة', i:'🕌', bg:'#e8f6ec', go:()=>showTab('p')},
+  {l:'الابتهالات', i:'🤲', bg:'#ffeef2', go:()=>showTab('ib')},
   {l:'التلاوات', i:'🎧', bg:'#e4f1ff', go:()=>showTab('l')},
   {l:'المفضلة', i:'⭐', bg:'#fff0d9', go:()=>showTab('fav')},
   {l:'البحث', i:'🔍', bg:'#eaf3e6', go:()=>showTab('sr')},
