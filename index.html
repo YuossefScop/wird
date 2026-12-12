@@ -264,6 +264,7 @@ html[data-theme="dark"] .credit .name{color:#9aa09a}
   color:transparent;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
 .ptick.on .tick{background:var(--accent);border-color:var(--accent);color:#fff}
 .ptick.next .nm{color:var(--accent)}
+.ptick.soon,.prow.soon{opacity:.55}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:2px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:11px 5px;display:flex;
   flex-direction:column;align-items:center;gap:7px;cursor:pointer;box-shadow:var(--shadow);font-family:inherit;color:var(--text)}
@@ -2175,20 +2176,25 @@ function renderHome(){
   const box = document.getElementById('hPrayList');
   box.innerHTML = '';
   let done = 0;
+  let cleaned = false;
   P5.forEach(p => {
     const k = p[0], label = p[1];
-    const on = !!lg.p[k];
+    const notYet = !!(n.t[k] && n.t[k].getTime() > now.getTime());
+    if(lg.p[k] && notYet){ delete lg.p[k]; cleaned = true; }
+    const on = !!lg.p[k] && !notYet;
     if(on) done++;
     const row = document.createElement('div');
-    row.className = 'ptick' + (on ? ' on' : '') + (k === n.key ? ' next' : '');
+    row.className = 'ptick' + (on ? ' on' : '') + (k === n.key ? ' next' : '') + (notYet ? ' soon' : '');
     row.innerHTML = '<div class="tick">✓</div><div class="nm">' + label + '</div><div class="tm">' + fmtTime(n.t[k]) + '</div>';
     row.onclick = () => {
+      if(n.t[k] && n.t[k].getTime() > Date.now()){ inlineNote(box, 'مينفعش تعلّم صلاة قبل ما يدخل وقتها.'); return; }
       const l = dayLog(todayStr(), true);
       if(l.p[k]) delete l.p[k]; else l.p[k] = 1;
       save(); renderHome();
     };
     box.appendChild(row);
   });
+  if(cleaned) save();
   document.getElementById('hTicks').textContent = fmtNum(done) + '/5';
   renderGrid();
 }
@@ -2272,11 +2278,14 @@ function renderDayCard(){
   box.innerHTML = '';
   P5.forEach(p => {
     const k = p[0], label = p[1];
-    const on = !!lg.p[k];
+    const notYet = !!(t && t[k] && t[k].getTime() > Date.now());
+    if(lg.p[k] && notYet) delete lg.p[k];
+    const on = !!lg.p[k] && !notYet;
     const row = document.createElement('div');
-    row.className = 'prow' + (on ? ' on' : '');
+    row.className = 'prow' + (on ? ' on' : '') + (notYet ? ' soon' : '');
     row.innerHTML = '<div class="tick">✓</div><div class="nm">' + label + '</div><div class="tm">' + (t ? fmtTime(t[k]) : '') + '</div>';
     row.onclick = () => {
+      if(t && t[k] && t[k].getTime() > Date.now()){ inlineNote(box, 'مينفعش تعلّم صلاة قبل ما يدخل وقتها.'); return; }
       const l = dayLog(key, true);
       if(l.p[k]) delete l.p[k]; else l.p[k] = 1;
       save(); renderFasting();
