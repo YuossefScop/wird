@@ -108,7 +108,46 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
   border:1px solid var(--mushaf-line);border-radius:50%;color:var(--mushaf-accent);
   font-family:"SansAr",sans-serif;font-size:.52em;vertical-align:middle;line-height:1
 }
-.mushaf .mline{white-space:nowrap;text-align:right;display:block}
+.mushaf .mline{white-space:nowrap;text-align:right;display:block;word-spacing:0.16em}
+#v-q #qStats{display:none}
+#v-q .mushafpage{background:#fbf7ea !important;border:2px solid #c8a656 !important;
+  box-shadow:inset 0 0 0 5px #fbf7ea,inset 0 0 0 6px #ddc98d !important}
+#v-q .mushaf{color:#2b2318 !important}
+#v-q .mushaf .surah{background:#f3ead2 !important;border:1px solid #ddc98d !important;color:#7d5f1f !important}
+#v-q .mushaf .basmala{color:#6b5a35 !important}
+#v-q .mushaf .num{border:0 !important;color:#7a5a1e !important;background:transparent !important;
+  box-shadow:none !important;border-radius:0 !important;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23c8a656' stroke-width='1.5'%3E%3Ccircle cx='20' cy='20' r='13.4'/%3E%3Ccircle cx='20' cy='20' r='15.4' stroke-width='.8'/%3E%3Crect x='9.9' y='9.9' width='20.2' height='20.2' rx='2'/%3E%3Crect x='9.9' y='9.9' width='20.2' height='20.2' rx='2' transform='rotate(45 20 20)'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat !important;background-position:center !important;background-size:100% 100% !important;
+  min-width:1.9em;height:1.9em;font-size:.44em}
+#v-q .mushafpage::before,#v-q .mushafpage::after{display:none}
+#v-q .mushafpage .corner{position:absolute;width:26px;height:26px;border:3px solid #c8a656;border-radius:4px;pointer-events:none}
+#v-q .mushafpage .c1{top:6px;right:6px;border-left:0;border-bottom:0}
+#v-q .mushafpage .c2{top:6px;left:6px;border-right:0;border-bottom:0}
+#v-q .mushafpage .c3{bottom:6px;right:6px;border-left:0;border-top:0}
+#v-q .mushafpage .c4{bottom:6px;left:6px;border-right:0;border-top:0}
+#v-q .card.pad{border:0;box-shadow:none;background:transparent;padding:0;margin:0;border-radius:0}
+#v-q .mushafpage{margin:0 -14px;border-radius:0;border-left:0;border-right:0;padding:8px 10px;
+  box-shadow:none;height:calc(100vh - 168px);min-height:0}
+#v-q .qzoom{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:12px;z-index:26;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 6px;
+  box-shadow:var(--shadow);gap:6px;margin:0}
+#v-q .qzoom button{min-width:38px;height:34px}
+#v-q .qzoom #qMinus,#v-q .qzoom #qPlus,#v-q .qzoom .lbl{display:none}
+#v-q .qzoom .lbl{min-width:44px;font-size:11px}
+#v-q #qDone{display:none}
+#v-q p.small{display:none}
+#v-q .mushaffoot{display:none}
+#v-q .card.pad > div[style*="display:flex"]{display:none}
+#v-q .qhead{display:none}
+#v-q .mushafpage{height:calc(100vh - 132px)}
+body:has(#v-q.on) .credit{display:none}
+body:has(#v-q.on){overflow:hidden}
+#v-q .mushaf .mline{line-height:1.62}
+.qzoom{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px}
+.qzoom button{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;
+  min-width:44px;height:38px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.qzoom .lbl{font-size:12px;color:var(--muted);min-width:56px;text-align:center}
 .mushaf .mline .lt{display:inline-block}
 .mushaf .mline .num{margin:0 .12em}
 .mushafpage{
@@ -387,7 +426,7 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
 
   <!-- ===== QURAN ===== -->
   <section class="view" id="v-q">
-    <div class="card pad" style="margin-bottom:12px">
+    <div class="card pad" id="qStats" style="margin-bottom:12px">
       <div class="qhead">
         <div>
           <h2 style="margin:0">ورد القرآن</h2>
@@ -403,7 +442,13 @@ html[data-theme="dark"] .tile .ic{filter:saturate(.85) brightness(.92)}
       <div class="bar"><i id="qBar" style="width:0%"></i></div>
     </div>
     <div class="card pad">
-      <div class="mushafpage"><div class="mushaf" id="qText"></div></div>
+      <div class="mushafpage"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i><div class="mushaf" id="qText"></div></div>
+      <div class="qzoom">
+        <button id="qPlay2">▶</button>
+        <button id="qMinus">أ−</button>
+        <span class="lbl" id="qZoomLbl">100٪</span>
+        <button id="qPlus">أ+</button>
+      </div>
       <div class="mushaffoot" id="qFoot"></div>
       <button class="btn" id="qDone">خلصت الصفحة ✓</button>
       <div style="display:flex;gap:8px;margin-top:8px">
@@ -573,7 +618,7 @@ const defState = () => ({
   city: 'الفيوم', lat: 29.3074, lon: 30.84, gps: false,
   pray: {fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true},
   qiyam: true, fast: true, fastTime: '21:00', reciter: 'alafasy', scene: true,
-  adhan: {on: true, reciter: 'azan-fakhri'},
+  adhan: {on: true, reciter: 'azan-fakhri'}, qzoom: 1,
   rem: {m: {time:'05:30', on:true}, e: {time:'17:30', on:true}, s: {time:'22:00', on:true}, q: {time:'20:00', on:true}}
 });
 let S = load();
@@ -661,7 +706,7 @@ function showTab(name){
   document.getElementById(map[name] || 'v-h').classList.add('on');
   if(name === 'h') renderHome();
   if(name === 'f') renderFasting();
-  if(name === 'q') renderQuran();
+  if(name === 'q'){ renderQuran(); setTimeout(fitMushaf, 60); setTimeout(fitMushaf, 500); }
   if(name === 't') renderTasbih();
   if(name === 'p') renderPrayers();
   if(name === 's') renderSettings();
@@ -983,6 +1028,7 @@ function renderQuran(){
   }
   box.innerHTML = html;
   fitMushaf();
+  applyQZoom();
   const foot = document.getElementById('qFoot');
   if(foot) foot.innerHTML = '<button class="btn ghost" id="qPrev2" style="margin-top:0;padding:8px 12px;width:auto">‹</button>' +
     '<span class="pnum">' + fmtNum(p) + '</span>' +
@@ -998,28 +1044,49 @@ function renderQuran(){
   document.getElementById('qKhatma').textContent = fmtNum(pct) + '٪';
   document.getElementById('qBar').style.width = pct + '%';
 }
+const QZOOMS = [0.85, 1, 1.15, 1.3, 1.5];
+function applyQZoom(){
+  const m = document.getElementById('qText');
+  const page = document.querySelector('.mushafpage');
+  if(!m || !page) return;
+  const z = 1;
+  if('zoom' in m.style){ m.style.zoom = z; } else { m.style.transform = 'scale(' + z + ')'; m.style.transformOrigin = 'top right'; }
+  page.style.overflowX = 'auto';
+  const lbl = document.getElementById('qZoomLbl');
+  if(lbl) lbl.textContent = Math.round(z * 100) + '٪';
+}
+function setQZoom(dir){
+  const cur = QZOOMS.indexOf(S.qzoom) >= 0 ? QZOOMS.indexOf(S.qzoom) : 1;
+  const nxt = Math.min(QZOOMS.length - 1, Math.max(0, cur + dir));
+  S.qzoom = QZOOMS[nxt]; save(); applyQZoom();
+}
+document.getElementById('qPlay2').onclick = () => { const b = document.getElementById('qPlay'); if(b) b.click(); };
+document.getElementById('qMinus').onclick = () => setQZoom(-1);
+document.getElementById('qPlus').onclick = () => setQZoom(1);
 function fitMushaf(){
   const page = document.querySelector('.mushafpage'), m = document.getElementById('qText');
   if(!page || !m) return;
+  m.style.zoom = 1; m.style.transform = '';
   const cs = getComputedStyle(page);
   const avail = page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  let size = 20;
-  m.style.fontSize = size + 'px';
   const lines = m.querySelectorAll('.mline .lt');
-  if(!lines.length || !avail) return;
-  const widest = () => { let w = 0; for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; } return w; };
-  for(let k = 0; k < 24; k++){
-    if(widest() <= avail - 1) break;
-    size -= 0.5; m.style.fontSize = size + 'px';
-  }
-  const w = widest();
-  if(w > 0 && w < avail * 0.97){
-    size = Math.min(27, size * (avail - 2) / w);
-    m.style.fontSize = size.toFixed(1) + 'px';
-    for(let k = 0; k < 12; k++){
-      if(widest() <= avail - 1) break;
-      size -= 0.3; m.style.fontSize = size.toFixed(1) + 'px';
-    }
+  if(!lines.length || avail <= 40) return;
+  const measure = px => {
+    m.style.fontSize = px + 'px';
+    let w = 0;
+    for(const l of lines){ const x = l.getBoundingClientRect().width; if(x > w) w = x; }
+    return w;
+  };
+  const availH = Math.max(160, page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+  const base = measure(20);
+  if(!base) return;
+  let size = 20 * avail / base;
+  const byH = availH / (lines.length * 1.62);
+  if(byH < size) size = byH;
+  size = Math.max(13, Math.min(34, size));
+  for(let k = 0; k < 8; k++){
+    if(measure(size) <= avail - 1) break;
+    size -= 0.5;
   }
 }
 window.addEventListener('resize', () => { fitMushaf(); });
