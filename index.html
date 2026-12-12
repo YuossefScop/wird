@@ -664,7 +664,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
       <p class="small" style="margin-top:10px">
         الأذان: خمسة تسجيلات من ويكيميديا كومنز — صباح فخري (ملكية عامة)، ومسجد الحسن الثاني بكازابلانكا
         و«Azan» لـ Andrewler (CC BY-SA 4.0)، و«Aaqib Azeez» و«Adhan» (CC0).
-        الإشعارات والأذان بيشتغلوا على الأندرويد بس.
+        <span id="creditNotif">الإشعارات والأذان بيشتغلوا على الأندرويد بس.</span>
         صور الخلفية: «Forest path surrounded by green trees» لـ Zed Can77 (CC0)، و«ALMA and a Starry Night»
         لـ ESO/B. Tafreshi (twanight.org) برخصة CC BY 4.0 — commons.wikimedia.org.
         التطبيق شغال أوفلاين للنصوص والأذكار والصوت المحمّل معه؛ تلاوة القرآن بتتحمّل من الإنترنت وقت السماع.
@@ -866,6 +866,16 @@ const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآ
 /* ---------- tabs ---------- */
 
 /* ---- inline messages instead of blocking dialogs ---- */
+setTimeout(() => {
+  const el = document.getElementById('creditNotif');
+  if(el && IN_APP) el.textContent = 'الإشعارات والأذان شغالين في التطبيق.';
+}, 0);
+const IN_APP = (function(){
+  try{
+    return (typeof bridge !== 'undefined') && !!bridge &&
+      (typeof bridge.notificationsEnabled === 'function' || typeof bridge.setAdhan === 'function' || typeof bridge.testAdhan === 'function');
+  }catch(e){ return false; }
+})();
 function inlineNote(anchor, text){
   if(!anchor) return;
   const id = 'note-' + (anchor.id || Math.random().toString(36).slice(2));
@@ -2152,7 +2162,8 @@ function renderSettings(){
   document.getElementById('themeSel').value = S.theme;
   document.getElementById('wirdHint').textContent = 'الختمة في ' + fmtNum(Math.ceil(TOTAL_PAGES / S.wird)) + ' يوم';
   const webNotif = document.getElementById('webNotifBtn');
-  if(webNotif){
+  if(webNotif) webNotif.style.display = IN_APP ? 'none' : '';
+  if(webNotif && !IN_APP){
     const supported = ('Notification' in window);
     const state = supported ? Notification.permission : 'unsupported';
     webNotif.textContent = !supported ? 'المتصفح مش بيدعم الإشعارات'
@@ -2180,7 +2191,7 @@ function renderSettings(){
       nb.appendChild(b2);
     }
   } else {
-    nb.textContent = 'الإشعارات المجدولة شغالة في نسخة الأندرويد.';
+    nb.textContent = 'الإشعارات مفعّلة ✓ التذكيرات هتوصلك في وقتها.';
   }
 }
 document.getElementById('wirdSize').onchange = e => { S.wird = +e.target.value; save(); renderSettings(); };
