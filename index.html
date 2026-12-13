@@ -420,6 +420,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
         <div class="hnCd" id="hCd">—</div>
       </div>
     </div>
+    <div id="updLine" style="display:none;margin:0 0 12px"></div>
     <div class="card pad" style="margin-bottom:14px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
         <h2 style="margin:0">صلوات النهاردة</h2>
@@ -427,7 +428,6 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
       </div>
       <div class="pticks" id="hPrayList"></div>
     </div>
-    <div id="updLine" style="display:none;margin:0 0 12px"></div>
     <div class="grid" id="hGrid"></div>
   </section>
 
@@ -2557,6 +2557,8 @@ document.getElementById('bakFile').onchange = e => {
 
 /* ================= UPDATE CHECK ================= */
 const UPD_URL = 'https://yuossefscop.github.io/wird/version.json';
+const UPD_GAP = 5 * 60 * 1000; /* ask at most once every five minutes, so opening the app always checks without hammering */
+let updBusy = false;
 function appVersionCode(){
   try{ return (inApp() && typeof bridge.versionCode === 'function') ? bridge.versionCode() : 0; }catch(e){ return 0; }
 }
@@ -2580,10 +2582,13 @@ function checkUpdate(manual){
     return;
   }
   const now = Date.now();
-  if(!manual && S.updAt && (now - S.updAt) < 86400000) return;
+  if(updBusy) return;
+  if(!manual && S.updAt && (now - S.updAt) < UPD_GAP) return;
+  updBusy = true;
+  S.updAt = now; save();
   if(manual && hint) hint.textContent = 'بنتأكد…';
   fetch(UPD_URL + '?t=' + now, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(v => {
-    S.updAt = now; save();
+    updBusy = false;
     if(!v || !v.versionCode){ if(manual && hint) hint.textContent = 'مقدرتش أتأكد دلوقتي. جرّب تاني بعدين.'; return; }
     const mine = appVersionCode();
     if(v.versionCode > mine){
@@ -2595,10 +2600,16 @@ function checkUpdate(manual){
       S.updAvail = null; save();
       if(manual && hint) hint.textContent = 'إنت على آخر نسخة.';
     }
-  }).catch(() => { if(manual && hint) hint.textContent = 'مقدرتش أتأكد دلوقتي. جرّب تاني بعدين.'; });
+  }).catch(() => { updBusy = false; if(manual && hint) hint.textContent = 'مقدرتش أتأكد دلوقتي. جرّب تاني بعدين.'; });
 }
 document.getElementById('updBtn').onclick = () => checkUpdate(true);
-setTimeout(() => { try{ checkUpdate(false); }catch(e){} }, 4000);
+/* the update row has to be there the moment the app opens */
+try{ if(inApp() && S.updAvail && S.updAvail.versionCode > appVersionCode()) showUpdateLine(S.updAvail); }catch(e){}
+setTimeout(() => { try{ checkUpdate(false); }catch(e){} }, 600);
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState !== 'visible') return;
+  try{ checkUpdate(false); }catch(e){}
+});
 
 let resetArmed = 0;
 document.getElementById('resetAll').onclick = (ev) => {
