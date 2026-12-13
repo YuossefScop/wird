@@ -1205,13 +1205,32 @@ const RECITERS = {
   abdulbasit: {id:'ar.abdulbasitmurattal', bitrate:192, name:'عبد الباسط عبد الصمد'}
 };
 const AZKAR_AUDIO = f => f;
-let audioEl = null, audioKey = null;
-function stopAudio(){
-  if(audioEl){ try{ audioEl.pause(); }catch(e){} audioEl = null; }
-  audioKey = null;
+const MSG_NET = '\u0627\u0644\u062a\u0644\u0627\u0648\u0629 \u0645\u062d\u062a\u0627\u062c\u0629 \u0625\u0646\u062a\u0631\u0646\u062a. \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.';
+const MSG_TAP = '\u062f\u0648\u0633 \u0639\u0644\u0649 \u25b6 \u062a\u0627\u0646\u064a \u0639\u0634\u0627\u0646 \u0627\u0644\u0635\u0648\u062a \u064a\u0643\u0645\u0651\u0644.';
+/* one audio element for the whole app: a fresh Audio() per ayah is blocked by
+   mobile WebView autoplay rules, which is what made the recitation stop after
+   a single ayah. */
+let audioEl = null, audioKey = null, preloadEl = null;
+function ensureAudio(){
+  if(!audioEl){
+    audioEl = new Audio();
+    audioEl.preload = 'auto';
+    try{ audioEl.setAttribute('playsinline', ''); }catch(e){}
+  }
+  return audioEl;
+}
+function setQPlayLabel(){
   const b = document.getElementById('qPlay');
-  if(b) b.textContent = '▶ استمع للصفحة';
-  document.querySelectorAll('.playbtn.on').forEach(x => { x.classList.remove('on'); x.textContent = '▶'; });
+  if(b) b.textContent = '\u25b6 \u0627\u0633\u062a\u0645\u0639 \u0644\u0644\u0635\u0641\u062d\u0629';
+}
+function stopAudio(){
+  if(audioEl){
+    try{ audioEl.onended = null; audioEl.onerror = null; audioEl.pause(); }catch(e){}
+    try{ audioEl.removeAttribute('src'); audioEl.load(); }catch(e){}
+  }
+  audioKey = null;
+  setQPlayLabel();
+  document.querySelectorAll('.playbtn.on').forEach(x => { x.classList.remove('on'); x.textContent = '\u25b6'; });
 }
 function clipNote(sel, msg){
   const box = document.querySelector(sel);
@@ -1227,46 +1246,64 @@ function clipNote(sel, msg){
   el.textContent = msg || '';
   el.style.display = msg ? '' : 'none';
 }
+/* the one place that starts audio. onEnd keeps the queue moving; onBlocked is
+   the mobile autoplay refusal, which used to be swallowed in silence. */
+function playTrack(url, opts){
+  const o = opts || {};
+  const el = ensureAudio();
+  try{ el.onended = null; el.onerror = null; el.pause(); }catch(e){}
+  el.onended = () => { if(o.onEnd) o.onEnd(); };
+  el.onerror = () => { if(o.onError) o.onError(); };
+  try{ el.src = url; }catch(e){ if(o.onError) o.onError(); return el; }
+  let pr = null;
+  try{ pr = el.play(); }catch(e){ if(o.onError) o.onError(); return el; }
+  if(pr && pr.catch) pr.catch(err => {
+    if(err && err.name === 'NotAllowedError'){ if(o.onBlocked) o.onBlocked(); }
+    else if(o.onError) o.onError();
+  });
+  return el;
+}
+/* warm the next ayah so the gap between ayat stays small on mobile data */
+function preloadTrack(url){
+  if(!url) return;
+  try{
+    if(!preloadEl){ preloadEl = new Audio(); preloadEl.preload = 'auto'; preloadEl.muted = true; }
+    if(preloadEl.src !== url){ preloadEl.src = url; }
+  }catch(e){}
+}
 function toggleClip(btn, src, boxSel, sel){
-  const wasThis = (audioEl && audioEl.__clip === src && !audioEl.paused);
+  const wasThis = (audioKey === 'clip:' + src && audioEl && !audioEl.paused);
   stopAudio();
   document.querySelectorAll(boxSel + ' ' + sel).forEach(x => x.textContent = '\u25b6');
   clipNote(boxSel, '');
   if(wasThis) return;
-  const a = new Audio(src);
-  a.__clip = src;
-  audioEl = a;
+  audioKey = 'clip:' + src;
   btn.textContent = '\u23f8';
-  a.onended = () => { btn.textContent = '\u25b6'; };
-  a.onerror = () => { btn.textContent = '\u25b6'; clipNote(boxSel, '\u0627\u0644\u0645\u0642\u0637\u0639 \u0645\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a. \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.'); };
-  const pr = a.play();
-  if(pr && pr.catch) pr.catch(err => {
-    btn.textContent = '\u25b6';
-    if(!err || err.name !== 'NotAllowedError') clipNote(boxSel, '\u0627\u0644\u0645\u0642\u0637\u0639 \u0645\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a. \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.');
+  playTrack(src, {
+    onEnd: () => { audioKey = null; btn.textContent = '\u25b6'; },
+    onError: () => { audioKey = null; btn.textContent = '\u25b6'; clipNote(boxSel, MSG_NET); },
+    onBlocked: () => { audioKey = null; btn.textContent = '\u25b6'; clipNote(boxSel, MSG_TAP); }
   });
 }
 const REMOTE_AUDIO = rel => 'https://audio.opendua.org/hisn/v0.0.3/' + String(rel).split('/').pop();
 function playUrl(url, onEnd, retryRemote){
-  stopAudio();
-  audioEl = new Audio(url);
-  audioEl.onended = () => { if(onEnd) onEnd(); };
-  audioEl.onerror = () => {
-    if(retryRemote && url.indexOf('://') < 0){
-      playUrl(REMOTE_AUDIO(url), onEnd, false);
-    } else {
-      stopAudio();
+  return playTrack(url, {
+    onEnd: onEnd,
+    onError: () => {
+      if(retryRemote && url.indexOf('://') < 0){
+        playUrl(REMOTE_AUDIO(url), onEnd, false);
+      } else {
+        stopAudio();
+      }
     }
-  };
-  const pr = audioEl.play();
-  if(pr && pr.catch) pr.catch(() => { stopAudio(); });
-  return audioEl;
+  });
 }
 function toggleDhikrAudio(key, file, btn){
   if(audioKey === key){ stopAudio(); return; }
   stopAudio();
   audioKey = key;
-  btn.classList.add('on'); btn.textContent = '⏸';
-  playUrl(AZKAR_AUDIO(file), () => { audioKey = null; btn.classList.remove('on'); btn.textContent = '▶'; }, true);
+  btn.classList.add('on'); btn.textContent = '\u23f8';
+  playUrl(AZKAR_AUDIO(file), () => { audioKey = null; btn.classList.remove('on'); btn.textContent = '\u25b6'; }, true);
 }
 
 /* ================= QURAN ================= */
@@ -1566,20 +1603,29 @@ document.getElementById('qGo').onclick = (ev) => {
 
 let qPlaying = false, qIdx = 0;
 function qVersesNow(){ return pageVerses(Math.min(S.page, TOTAL_PAGES)); }
+function qAudioUrl(r, n){
+  return 'https://cdn.islamic.network/quran/audio/' + r.bitrate + '/' + r.id + '/' + n + '.mp3';
+}
 function playNextAyah(){
   if(!qPlaying) return;
   const vs = qVersesNow();
-  if(qIdx >= vs.length){ stopAudio(); qPlaying = false; return; }
+  if(qIdx >= vs.length){ qPlaying = false; stopAudio(); return; }
   const v = vs[qIdx++];
   const r = RECITERS[S.reciter] || RECITERS.alafasy;
-  const url = 'https://cdn.islamic.network/quran/audio/' + r.bitrate + '/' + r.id + '/' + v[4] + '.mp3';
-  playUrl(url, playNextAyah);
+  if(LQ.playing){ LQ.playing = false; lPaint(); }
   audioKey = 'page';
   const b = document.getElementById('qPlay');
   if(b) b.textContent = '⏹ وقف (' + fmtNum(qIdx) + '/' + fmtNum(vs.length) + ')';
+  const nx = vs[qIdx];
+  if(nx) preloadTrack(qAudioUrl(r, nx[4]));
+  playTrack(qAudioUrl(r, v[4]), {
+    onEnd: playNextAyah,
+    onError: () => { qPlaying = false; stopAudio(); clipNote('#qFoot', MSG_NET); },
+    onBlocked: () => { qPlaying = false; stopAudio(); clipNote('#qFoot', MSG_TAP); }
+  });
 }
 document.getElementById('qPlay').onclick = () => {
-  if(qPlaying || audioEl){ qPlaying = false; stopAudio(); return; }
+  if(qPlaying){ qPlaying = false; stopAudio(); return; }
   qPlaying = true; qIdx = 0; playNextAyah();
 };
 
@@ -1656,33 +1702,33 @@ function lPaint(){
   if(st){ const n = LQ.surahs[LQ.s]; st.textContent = (n && isFav(n)) ? '★' : '☆'; }
 }
 function lStop(){ LQ.playing = false; stopAudio(); lPaint(); }
+function lNextSurah(){
+  if(sleepMode === 'surah'){ sleepMode = null; sleepBadge(); lStop(); return; }
+  if(LQ.s < LQ.surahs.length - 1){
+    LQ.s++; LQ.list = lItems(LQ.surahs[LQ.s]); LQ.i = 0;
+    lAyah(); return;
+  }
+  LQ.playing = false; audioKey = null; lPaint();
+}
+function lAyahEnded(){
+  if(repeat.target === 'ayah' && repeatEnded()) return;
+  if(LQ.i < LQ.list.length - 1){ LQ.i++; lAyah(); return; }
+  if(repeat.target !== 'ayah' && repeatEnded()) return;
+  lNextSurah();
+}
 function lAyah(){
   const v = LQ.list[LQ.i];
   if(!v){ LQ.playing = false; lPaint(); return; }
   const r = lReciter();
-  const url = 'https://cdn.islamic.network/quran/audio/' + r.bitrate + '/' + r.id + '/' + v[4] + '.mp3';
-  stopAudio();
-  audioEl = new Audio(url);
-  audioEl.onended = () => {
-    if(repeat.target === 'ayah' && repeatEnded()) return;
-    if(LQ.i < LQ.list.length - 1){ LQ.i++; lAyah(); }
-    else {
-      if(repeat.target !== 'ayah' && repeatEnded()) return;
-      LQ.playing = false; audioKey = null;
-      if(sleepMode === 'surah') sleepMode = null;
-      lPaint(); sleepBadge();
-    }
-  };
-  audioEl.onerror = () => {
-    LQ.playing = false; lPaint();
-    clipNote('#lList', 'التلاوة محتاجة إنترنت. اتأكد من الاتصال وجرّب تاني.');
-  };
-  const pr = audioEl.play();
-  if(pr && pr.catch) pr.catch(err => {
-    LQ.playing = false; lPaint();
-    if(!err || err.name !== 'NotAllowedError') clipNote('#lList', 'التلاوة محتاجة إنترنت. اتأكد من الاتصال وجرّب تاني.');
-  });
+  qPlaying = false; setQPlayLabel();
   audioKey = 'listen'; LQ.playing = true; lPaint(); clipNote('#lList', '');
+  const nx = LQ.list[LQ.i + 1];
+  if(nx) preloadTrack(qAudioUrl(r, nx[4]));
+  playTrack(qAudioUrl(r, v[4]), {
+    onEnd: lAyahEnded,
+    onError: () => { LQ.playing = false; audioKey = null; lPaint(); clipNote('#lList', MSG_NET); },
+    onBlocked: () => { LQ.playing = false; audioKey = null; lPaint(); clipNote('#lList', MSG_TAP); }
+  });
 }
 function lStart(){
   LQ.list = lItems(LQ.surahs[LQ.s] || 1); LQ.i = 0; lAyah();
