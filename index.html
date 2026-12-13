@@ -2572,7 +2572,25 @@ function showUpdateLine(v){
     '<div class="hint">' + v.versionName + ' · ' + mb(v.sizeBytes) + ' ميجا</div></div>' +
     '<button class="chip small" id="updGo">تحديث</button></div>';
   const b = document.getElementById('updGo');
-  if(b) b.onclick = () => { b.textContent = 'بينزل…'; try{ bridge.installUpdate(v.apkUrl); }catch(e){} };
+  if(b) b.onclick = () => startUpdate(v, b);
+}
+/* the button must show what is really happening: the system downloader takes
+   over, so the honest states are started / failed, never a fake spinner. */
+function startUpdate(v, btn){
+  let ok = false;
+  btn.textContent = 'بيبدأ…';
+  try{ ok = (bridge && typeof bridge.installUpdate === 'function') ? !!bridge.installUpdate(v.apkUrl) : false; }catch(e){ ok = false; }
+  if(!ok){
+    btn.textContent = 'مقدرتش أبدأ التنزيل - دوس تاني';
+    btn.onclick = () => startUpdate(v, btn);
+    return;
+  }
+  btn.textContent = 'بيتنزّل في الإشعارات…';
+  btn.onclick = null;
+  setTimeout(() => {
+    btn.textContent = 'افتح التنزيلات';
+    btn.onclick = () => { try{ if(bridge && bridge.openDownloads) bridge.openDownloads(); }catch(e){} };
+  }, 9000);
 }
 function checkUpdate(manual){
   const hint = document.getElementById('updHint'), btn = document.getElementById('updBtn');
@@ -2594,7 +2612,7 @@ function checkUpdate(manual){
     if(v.versionCode > mine){
       S.updAvail = v; save();
       if(hint) hint.textContent = 'فيه نسخة جديدة ' + v.versionName + ' · ' + mb(v.sizeBytes) + ' ميجا';
-      if(btn){ btn.textContent = 'نزّل وثبّت'; btn.onclick = () => { btn.textContent = 'بينزل…'; try{ bridge.installUpdate(v.apkUrl); }catch(e){} }; }
+      if(btn){ btn.textContent = 'نزّل وثبّت'; btn.onclick = () => startUpdate(v, btn); }
       showUpdateLine(v);
     } else {
       S.updAvail = null; save();

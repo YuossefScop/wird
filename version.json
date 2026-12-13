@@ -1,7 +1,7 @@
 {
- "versionCode": 24,
- "versionName": "3.3",
+ "versionCode": 25,
+ "versionName": "3.4",
  "apkUrl": "https://yuossefscop.github.io/wird/wird.apk",
  "sizeBytes": 59589115,
- "note": "التحديث بقى يظهر أول ما تفتح التطبيق على طول، مش بعد يوم كامل."
+ "note": "التحديث بقى بينزل من نظام أندرويد نفسه، وبتشوف نسبة التنزيل في الإشعارات."
 }
