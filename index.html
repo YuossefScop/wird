@@ -506,6 +506,22 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
       <h2>التذكير</h2>
       <div id="prayerToggles"></div>
     </div>
+    <div class="card pad" style="margin-top:12px">
+      <h2>الأذان</h2>
+      <div class="banner" id="adhanWarn" style="display:none;margin:0 0 10px"></div>
+      <div class="row">
+        <div><div class="lab">الأذان وقت الصلاة</div><div class="hint" id="adhanHintP">صوت الأذان بدل الإشعار</div></div>
+        <label class="switch"><input type="checkbox" id="adhanOnP"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div><div class="lab">صوت الأذان</div><div class="hint">المؤذن اللي تختاره</div></div>
+        <select id="adhanSelP"></select>
+      </div>
+      <div class="row">
+        <div><div class="lab">جرّب الصوت</div><div class="hint">تسمعه قبل ما تفعّله</div></div>
+        <button class="chip small" id="testAdhanP">جرّب</button>
+      </div>
+    </div>
     <p class="small" style="margin-top:12px" id="pNote">
       المواقيت بتتحسب على التليفون حسب إحداثيات المدينة، بطريقة الهيئة المصرية العامة للمساحة (الفجر ١٩.٥°، العشاء ١٧.٥°).
     </p>
@@ -631,7 +647,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
         <label class="switch"><input type="checkbox" id="sceneOn"><span class="slider"></span></label>
       </div>
       <div class="row">
-        <div><div class="lab">الأذان وقت الصلاة</div><div class="hint">يشتغل بصوت الأذان بدل الإشعار، على درجة صوت المنبه</div></div>
+        <div><div class="lab">الأذان وقت الصلاة</div><div class="hint">في التطبيق بيشتغل والتليفون مقفول، وفي المتصفح بيشتغل والتطبيق مفتوح</div></div>
         <label class="switch"><input type="checkbox" id="adhanOn"><span class="slider"></span></label>
       </div>
       <div class="row">
@@ -644,7 +660,7 @@ body:has(#v-q.on) .qmenu-btn{display:grid}
         </select>
       </div>
       <div class="row">
-        <div><div class="lab">جرّب صوت الأذان</div><div class="hint">يتأكد إن الصوت شغال على تليفونك</div></div>
+        <div><div class="lab">جرّب صوت الأذان</div><div class="hint">اسمع الصوت قبل ما تفعّله</div></div>
         <button class="chip small" id="testAdhan">جرّب</button>
       </div>
       <div class="row">
@@ -1193,6 +1209,143 @@ function pushSchedule(){
   if(Date.now() - lastPush < 3000) return;
   lastPush = Date.now();
   try{ bridge.setSchedule(JSON.stringify(buildSchedule())); }catch(e){}
+}
+
+/* ================= ADHAN ================= */
+const ADHAN_TRACKS = [
+  ['azan-refat',      'محمد رفعت', '٤:٢٠'],
+  ['azan-tobar',      'نصر الدين طوبار', '٤:٤٨'],
+  ['azan-alimahmoud', 'علي محمود', '٢:٢٩'],
+  ['azan-ramadan',    'محمود رمضان', '٣:٥٧']
+];
+let adhanEl = null, adhanLive = false, adhanFired = '';
+function adhanTrackKey(){
+  const k = (S.adhan && S.adhan.reciter) || 'azan-refat';
+  return ADHAN_TRACKS.some(t => t[0] === k) ? k : 'azan-refat';
+}
+function adhanTrackName(){
+  const t = ADHAN_TRACKS.find(x => x[0] === adhanTrackKey());
+  return t ? t[1] : ADHAN_TRACKS[0][1];
+}
+function adhanSrc(){ return 'adhan/' + adhanTrackKey() + '.mp3'; }
+function adhanHideBar(){
+  const b = document.getElementById('adhanBar');
+  if(b) b.style.display = 'none';
+}
+function adhanStop(){
+  adhanLive = false;
+  if(adhanEl){ try{ adhanEl.pause(); }catch(e){} try{ adhanEl.currentTime = 0; }catch(e){} }
+  adhanHideBar();
+}
+function adhanBarShow(label, blocked){
+  let b = document.getElementById('adhanBar');
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'adhanBar';
+    b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:45;' +
+      'background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.22);' +
+      'padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px';
+    document.body.appendChild(b);
+  }
+  b.innerHTML = '<div>' + (blocked ? 'دوس عشان تسمع أذان ' + label : 'أذان ' + label + ' شغال') + '</div>';
+  const btn = document.createElement('button');
+  btn.className = 'chip small';
+  btn.textContent = blocked ? 'شغّل' : 'إيقاف';
+  btn.onclick = blocked ? () => adhanPlay(label) : adhanStop;
+  b.appendChild(btn);
+  b.style.display = 'flex';
+}
+function adhanPlay(label){
+  if(inApp()) return false;
+  try{
+    if(!adhanEl){
+      adhanEl = new Audio();
+      adhanEl.preload = 'auto';
+      adhanEl.addEventListener('ended', () => { adhanLive = false; adhanHideBar(); });
+    }
+    try{ stopAudio(); qPlaying = false; }catch(e){}
+    adhanEl.src = adhanSrc();
+    adhanEl.volume = 1;
+    adhanLive = true;
+    adhanBarShow(label, false);
+    const p = adhanEl.play();
+    if(p && p.catch) p.catch(() => { adhanLive = false; adhanBarShow(label, true); });
+    return true;
+  }catch(e){ return false; }
+}
+function adhanTest(){
+  const btn = document.getElementById('testAdhan') || document.getElementById('testAdhanP');
+  if(inApp()){
+    try{ bridge.testAdhan(); inlineNote(btn, 'بيتشغل دلوقتي…'); }catch(e){}
+    return;
+  }
+  if(adhanLive){ adhanStop(); return; }
+  if(!adhanPlay('التجربة')) inlineNote(btn, 'الصوت مش راضي يشتغل هنا.');
+}
+function adhanTick(){
+  if(!S.adhan || !S.adhan.on || inApp()) return;
+  const now = new Date();
+  let t;
+  try{ t = timesFor(now); }catch(e){ return; }
+  const key = dstr(now);
+  for(const [k] of PRAYERS){
+    if(k === 'sunrise' || !S.pray[k]) continue;
+    const diff = now.getTime() - t[k].getTime();
+    if(diff >= 0 && diff < 50000){
+      const id = k + '-' + key;
+      if(adhanFired === id) return;
+      adhanFired = id;
+      adhanPlay(PRAY_TITLE[k]);
+      return;
+    }
+  }
+}
+function setAdhanOn(v){ S.adhan.on = !!v; save(); pushAdhan(); renderAdhanUI(); }
+function setAdhanReciter(v){ S.adhan.reciter = v; save(); pushAdhan(); renderAdhanUI(); }
+function renderAdhanUI(){
+  const opts = ADHAN_TRACKS.map(t => '<option value="' + t[0] + '">أذان ' + t[1] + ' — ' + t[2] + '</option>').join('');
+  const cur = adhanTrackKey();
+  ['adhanReciter', 'adhanSelP'].forEach(id => {
+    const s = document.getElementById(id);
+    if(!s) return;
+    if(s.dataset.filled !== '1'){ s.innerHTML = opts; s.dataset.filled = '1'; }
+    s.value = cur;
+  });
+  const a = document.getElementById('adhanOn'); if(a) a.checked = !!S.adhan.on;
+  const b = document.getElementById('adhanOnP'); if(b) b.checked = !!S.adhan.on;
+  const hint = document.getElementById('adhanHintP');
+  if(hint) hint.textContent = !S.adhan.on ? 'مقفول — الإشعار بس'
+    : inApp() ? ('بيشتغل بصوت ' + adhanTrackName() + '، والتليفون مقفول كمان')
+    : ('بيشتغل بصوت ' + adhanTrackName() + ' والتطبيق مفتوح');
+  const warn = document.getElementById('adhanWarn');
+  if(warn){
+    let need = false;
+    try{ need = inApp() && typeof bridge.exactAlarmsOk === 'function' && !bridge.exactAlarmsOk(); }catch(e){ need = false; }
+    if(need && S.adhan.on){
+      warn.style.display = 'flex';
+      warn.innerHTML = '<span>عشان الأذان يشتغل والتليفون مقفول، لازم تسمح بالتذكير الدقيق.</span>';
+      const wb = document.createElement('button');
+      wb.className = 'chip small';
+      wb.textContent = 'اسمح';
+      wb.onclick = () => { try{ bridge.openExactAlarmSettings(); }catch(e){} };
+      warn.appendChild(wb);
+    } else warn.style.display = 'none';
+  }
+}
+function bindAdhan(){
+  ['adhanOn', 'adhanOnP'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.onchange = e => setAdhanOn(e.target.checked);
+  });
+  ['adhanReciter', 'adhanSelP'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.onchange = e => setAdhanReciter(e.target.value);
+  });
+  ['testAdhan', 'testAdhanP'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.onclick = adhanTest;
+  });
+  renderAdhanUI();
 }
 
 /* ================= AUDIO ================= */
@@ -2420,17 +2573,7 @@ function renderSettings(){
     const c = CITIES.find(x => x[0] === cs.value);
     if(c){ S.city = c[0]; S.lat = c[1]; S.lon = c[2]; S.gps = false; save(); renderPrayers(); pushSchedule(); }
   };
-  const ao = document.getElementById('adhanOn');
-  ao.checked = !!S.adhan.on;
-  ao.onchange = e => { S.adhan.on = e.target.checked; save(); pushAdhan(); };
-  const ar = document.getElementById('adhanReciter');
-  ar.value = S.adhan.reciter || 'azan-refat';
-  ar.onchange = () => { S.adhan.reciter = ar.value; save(); pushAdhan(); };
-  const ta = document.getElementById('testAdhan');
-  ta.onclick = () => {
-    if(bridge && bridge.testAdhan){ bridge.testAdhan(); inlineNote(ta, 'بيتشغل دلوقتي…'); }
-    else { inlineNote(ta, 'الأذان الكامل بيشتغل في نسخة الأندرويد. هنا في المتصفح الأذان بيشتغل في وقته بس.'); }
-  };
+  renderAdhanUI();
   const sc = document.getElementById('sceneOn');
   sc.checked = !!S.scene;
   sc.onchange = e => { S.scene = e.target.checked; save(); applyScene(); };
@@ -2660,7 +2803,7 @@ function showIntro(){
 
 /* ================= BOOT ================= */
 function boot(){
-  applyTheme(); applyScene(); pushAdhan(); paintDate(); paintAzCards(); renderHome(); renderFasting(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); pushSchedule();
+  applyTheme(); applyScene(); pushAdhan(); paintDate(); paintAzCards(); renderHome(); renderFasting(); renderPrayers(); renderQuran(); renderTasbih(); renderSettings(); bindAdhan(); pushSchedule();
 }
 window.openReminder = function(tab){
   if(tab === 'q'){ showTab('q'); return; }
@@ -2679,6 +2822,8 @@ setInterval(() => {
   const hv = document.getElementById('v-h');
   if(hv && hv.classList.contains('on')) paintCd();
 }, 1000);
+setInterval(adhanTick, 20000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) adhanTick(); });
 (function deepLink(){
   const h = (location.hash || '').replace('#','');
   if(h === 'list'){ showTab('az'); openSection('m'); }

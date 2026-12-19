@@ -1,5 +1,5 @@
 /* وِرد — offline shell. Text, mushaf and fonts are cached; CDN audio is left alone. */
-const CACHE = 'wird-shell-2';
+const CACHE = 'wird-shell-3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
